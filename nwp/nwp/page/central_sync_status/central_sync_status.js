@@ -2341,8 +2341,7 @@ class CentralSyncStatus {
 		load(start.page);
 	}
 
-	// One patient at one hospital: every claim, newest first, with the
-	// data quality flags raised on them.
+	// One patient at one hospital: every claim, newest first.
 	build_patient() {
 		const { hospital: org, at, patient } = this.view;
 		this.page.set_title(`Patient ${patient}`);
@@ -2377,7 +2376,6 @@ class CentralSyncStatus {
 	render_patient(data, $head, b) {
 		const { at, patient } = this.view;
 		const claims = data.claims || [];
-		const flags = (data.flags || []).filter((f) => f.status === "Open");
 		const first = claims[0] || {};
 		const name = first.name1 || patient;
 		document.title = `${name} · ${patient}`;
@@ -2398,8 +2396,6 @@ class CentralSyncStatus {
 		};
 		const same_day = repeats("date_of_visit");
 		const same_bill = repeats("invoice_number");
-		const check_label = (key) =>
-			(QUALITY_CHECKS.find((c) => c.key === key) || {}).label || key;
 		$head.html(`
 			<div class="css-pt-who">
 				<div class="css-pt-big">${esc(name)}</div>
@@ -2444,20 +2440,7 @@ class CentralSyncStatus {
 						money(sum("apf_contribution", approved))
 					)}</div>`,
 				})}
-			</div>
-			${
-				flags.length
-					? `<h4 class="css-dialog-heading">Open data quality flags</h4>
-					   <ul class="css-pt-flags">${flags
-							.map(
-								(f) =>
-									`<li><span class="css-pill css-pill-warn">${esc(
-										check_label(f.check_type)
-									)}</span> <span>${esc(f.detail || "")}</span></li>`
-							)
-							.join("")}</ul>`
-					: ""
-			}`);
+			</div>`);
 		if (!claims.length) return this.empty(b.$body, "No claims found for this patient.");
 		const tone = (status) =>
 			status === "Approved" ? "ok" : status === "Rejected" ? "danger" : "neutral";
@@ -3069,7 +3052,6 @@ class CentralSyncStatus {
 .css-pt-cards-wrap{margin-bottom:16px;}
 .css-pt-table .css-pt-focus{font-weight:700;}
 .css-pt-who .css-pt-big{font-size:18px;font-weight:700;color:var(--heading-color,var(--text-color));}
-.css-pt-flags{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;}
 .css-pt-tag{display:inline-block;margin-top:3px;padding:0 6px;border-radius:4px;font-size:11px;font-weight:600;background:var(--bg-orange);color:var(--text-on-orange);}
 .css-page>.css-block>.css-block-body>.css-pt-table{margin:16px 20px;}
 .css-dialog-foot{font-size:12px;margin:14px 0 0;}
