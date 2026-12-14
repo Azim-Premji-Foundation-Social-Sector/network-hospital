@@ -8,7 +8,7 @@ on:
   pull_request:
 
 concurrency:
-  group: nwp-ci-${{ github.event.number }}
+  group: nwp-ci-${{ github.event.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
