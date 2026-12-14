@@ -3180,6 +3180,8 @@ class CentralSyncStatus {
 .css-chip-btn:focus-visible{outline:2px solid var(--css-accent);outline-offset:2px;}
 .css-types-table{table-layout:fixed;}.css-types-table .css-r{text-align:center;}
 .css-types-table td{padding-top:14px;padding-bottom:14px;}
+.css-types-table td+td{border-left:1px solid var(--border-color);}
+.css-types-table th+th{border-left:1px solid color-mix(in srgb,var(--css-nav) 25%,var(--border-color));}
 .css-type-cell{display:flex;align-items:center;gap:12px;}
 .css-type-icon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;flex:none;font-weight:700;font-size:14px;color:var(--css-type);background:color-mix(in srgb,var(--css-type) 14%,var(--card-bg));}
 .css-type-name{font-weight:600;}

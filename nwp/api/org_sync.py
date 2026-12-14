@@ -177,6 +177,11 @@ def _resolve_claim_links(data, source_org=None):
 		data["treating_doctor_name"] = _get_or_create_link(
 			"Doctor", data["treating_doctor_name"], source_org=source_org
 		)
+	if data.get("treatment_category"):
+		# the department from the hospital's Bahmni (Medicine, Surgery, ...)
+		data["treatment_category"] = _get_or_create_link(
+			"Department", data["treatment_category"], source_org=source_org
+		)
 	if data.get("approval_status"):
 		data["approval_status"] = _get_or_create_link(
 			"Approve Status", data["approval_status"], source_org=source_org

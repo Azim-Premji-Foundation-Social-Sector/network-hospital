@@ -33,6 +33,9 @@ A Frappe v16 app for the APF Network Hospital Programme. Partner hospitals regis
 | Reviewing a change before PR | `code-review`, `security-review` |
 | Driving a browser (screenshots, clicking through a form) | `agent-browser` |
 | Motion, mobile feel | `animate`, `mobile-native`, `apple-design` |
+| UI/UX checks: accessibility, layout, forms, typography, charts | `ui-ux-pro-max` (its colour and font suggestions never override the UI colour rule below) |
+| Visual design direction for a new or reshaped screen | `frontend-design` (NWP's one-colour rule and existing layouts still win over its "distinctive look" advice) |
+| Testing a screen in the browser (clicks, console errors, screenshots) | `webapp-testing` |
 
 ## Working rules
 

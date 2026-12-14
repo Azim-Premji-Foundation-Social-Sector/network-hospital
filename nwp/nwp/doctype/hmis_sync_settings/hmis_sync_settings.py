@@ -199,6 +199,52 @@ def _before_sync_start(settings, *dates):
 	return bool(present) and all(d < start for d in present)
 
 
+# The Treatment Category (department) for a Bahmni (openmrs) patient visit
+# query: the "Departments" answer on the visit's Consultation form, the
+# latest one if a doctor changed it. Bahmni's own visit type (OPD / IPD /
+# Day Care) is the Type of Service, not this. A trailing dot in Bahmni's
+# names ("Obstetrics.") is dropped. Sittilingi started filling it on
+# 1 Dec 2026, so older visits have none.
+DEPARTMENT_COLUMN = """
+    -- Treatment category (department): the "Departments" answer on the
+    -- visit's Consultation form, latest first
+    (SELECT TRIM(TRAILING '.' FROM TRIM(COALESCE(dept.name, dept_obs.value_text)))
+       FROM obs dept_obs
+       JOIN encounter dept_enc
+            ON dept_enc.encounter_id = dept_obs.encounter_id
+           AND dept_enc.voided = 0
+       JOIN concept_name dept_question
+            ON dept_question.concept_id = dept_obs.concept_id
+           AND dept_question.name = 'Departments'
+           AND dept_question.locale = 'en'
+           AND dept_question.concept_name_type = 'FULLY_SPECIFIED'
+           AND dept_question.voided = 0
+       LEFT JOIN concept_name dept
+            ON dept.concept_id = dept_obs.value_coded
+           AND dept.locale = 'en'
+           AND dept.concept_name_type = 'FULLY_SPECIFIED'
+           AND dept.voided = 0
+      WHERE dept_enc.visit_id = visit.visit_id
+        AND dept_obs.voided = 0
+      ORDER BY dept_obs.obs_datetime DESC
+      LIMIT 1)                                                AS department,"""
+
+_VISIT_TYPE_LINE = re.compile(r"^.*\bAS\s+treatment_category\s*,.*$", re.MULTILINE | re.IGNORECASE)
+_HAS_DEPARTMENT = re.compile(r"\bAS\s+department\b", re.IGNORECASE)
+
+
+def add_department_column(query):
+	"""The hospital's patient visit query with DEPARTMENT_COLUMN added right
+	after its visit type column. A query that already has a department, or
+	isn't a Bahmni visit query in the usual shape, is returned unchanged."""
+	if not query or _HAS_DEPARTMENT.search(query) or "visit.visit_id" not in query:
+		return query
+	match = _VISIT_TYPE_LINE.search(query)
+	if not match:
+		return query
+	return query[: match.end()] + DEPARTMENT_COLUMN + query[match.end() :]
+
+
 def _bahmni_patient_visit_query(settings):
 	if not settings.patient_visit_query:
 		frappe.throw(f"{settings.hospital_name}: Patient Visit Query is not set (Queries tab).")
@@ -428,6 +474,7 @@ UNBILLED_FIELDS = (
 	"age",
 	"gender",
 	"treatment_category",
+	"department",
 	"district",
 	"state",
 	"date_of_visit",

@@ -116,7 +116,7 @@ def _query_rows(filters):
 		f"""
 		SELECT
 			v.visit_id, v.patient_id, v.patient_name, v.age, v.gender, v.treatment_category,
-			v.district, v.state, v.date_of_visit, v.date_of_discharge,
+			v.department, v.district, v.state, v.date_of_visit, v.date_of_discharge,
 			v.visit_status, v.registration_status, v.diagnosis, v.visit_details,
 			IFNULL(v.source, 'Bahmni') AS source,
 			oi.invoice_name, oi.invoice_date, oi.invoice_total, oi.total_bill,
@@ -1163,7 +1163,47 @@ def get_patient(patient_id: str):
 		"summary": _patient_summary(visits, rows, claims, paid_in_full),
 		"claims": claims,
 		"rows": rows,
+		"can_approve": _can_approve(),
 	}
+
+
+# The decisions an approver can take from the patient page. "Pending for
+# approval" is where a claim starts, so it is not offered as a button.
+APPROVAL_ACTIONS = ("Approved", "Sent back for revision", "Rejected")
+
+
+def _can_approve():
+	"""Approve / Send back / Reject buttons are shown to a user who may change
+	the approval fields (permlevel 1 write on Patient Claim Form). They appear
+	only on claims still pending or sent back."""
+	if not frappe.has_permission("Patient Claim Form", "write"):
+		return False
+	return 1 in frappe.get_meta("Patient Claim Form").get_permlevel_access("write")
+
+
+@frappe.whitelist(methods=["POST"])
+def set_claim_approval(claim: str, status: str, comment: str | None = None):
+	"""Approve, send back or reject one claim from the patient page. The claim
+	is saved through the normal form rules, so its validations and the
+	approver-only-fields check still apply."""
+	if status not in APPROVAL_ACTIONS:
+		frappe.throw(_("Unknown approval status: {0}").format(status))
+	if not _can_approve():
+		frappe.throw(_("You can't approve claims on this site."), frappe.PermissionError)
+	doc = frappe.get_doc("Patient Claim Form", claim)
+	doc.check_permission("write")
+	if not doc.has_permlevel_access_to("approval_status", permission_type="write"):
+		frappe.throw(_("You can't change the approval of this claim."), frappe.PermissionError)
+
+	comment = (comment or "").strip()
+	if status == "Sent back for revision" and not comment:
+		frappe.throw(_("Write what the hospital should fix before sending the claim back."))
+
+	doc.approval_status = status
+	if comment:
+		doc.comment = comment
+	doc.save()
+	return {"name": doc.name, "approval_status": doc.approval_status, "comment": doc.comment}
 
 
 def _patient_name(rows):
@@ -1294,7 +1334,8 @@ EXPORT_COLUMNS = [
 	("source", "Visit Source"),
 	("patient_id", "Patient ID"),
 	("patient_name", "Patient Name"),
-	("treatment_category", "Visit Type"),
+	("treatment_category", "Type of Service"),
+	("department", "Treatment Category"),
 	("date_of_visit", "Date Of Visit"),
 	("date_of_discharge", "Date Of Discharge"),
 	("visit_status", "Visit Status"),
@@ -1455,6 +1496,21 @@ def _get_or_create_doctor(doctor_name):
 	return doc.name
 
 
+def _get_or_create_department(department):
+	"""Treatment Category on Patient Claim Form is a Link to the Department
+	list. Bahmni's names are kept, without a trailing dot ("Obstetrics."),
+	and a department not on the list yet is added."""
+	department = (department or "").strip().rstrip(".").strip()
+	if not department:
+		return None
+	if frappe.db.exists("Department", department):
+		return department
+	doc = frappe.new_doc("Department")
+	doc.name = department
+	doc.insert(ignore_permissions=True)
+	return doc.name
+
+
 # The bill + visit columns a claim is built from.
 CLAIM_SOURCE_COLUMNS = """
 	oi.name, oi.patient_id, oi.invoice_date, oi.total_bill, oi.doctor_name,
@@ -1462,7 +1518,7 @@ CLAIM_SOURCE_COLUMNS = """
 	oi.nwp_contribution, oi.other_donor_contribution, oi.other_donor_name,
 	oi.package_and_service, oi.bahmni_registration_status,
 	IFNULL(oi.fully_returned, 0) AS fully_returned, oi.return_reference,
-	v.treatment_category, v.date_of_visit, v.date_of_discharge, v.diagnosis,
+	v.treatment_category, v.department, v.date_of_visit, v.date_of_discharge, v.diagnosis,
 	v.registration_status, v.name AS visit_name, IFNULL(v.source, 'Bahmni') AS visit_source
 """
 
@@ -1545,6 +1601,9 @@ def _claim_values_from_hmis(row):
 	optional = {
 		"type_of_service": type_of_service,
 		"final_diagnosis": row.diagnosis,
+		# Treatment Category = the department from Bahmni's Consultation form
+		# (Type of Service, above, is the visit type: OPD / IPD / Day Care)
+		"treatment_category": _get_or_create_department(row.get("department")),
 		"treating_doctor_name": _get_or_create_doctor(row.doctor_name),
 		# Eligibility = the patient's registration status in Bahmni
 		# (Tribal / Non-Tribal), from the visit, else from the bill's lookup.
@@ -1997,6 +2056,7 @@ def _backfill_claim_form_fields():
 		SELECT pcf.name AS pcf_name, pcf.final_diagnosis, pcf.treating_doctor_name,
 			pcf.name1, pcf.why_this_patient_is_eligible_for_subsidy_for_this_service AS eligibility,
 			pcf.package_and_service, pcf.type_of_service, v.treatment_category,
+			pcf.treatment_category AS claim_department, v.department,
 			v.diagnosis AS visit_diagnosis, oi.doctor_name AS invoice_doctor_name,
 			pr.name1 AS registration_name,
 			IFNULL(NULLIF(v.registration_status, ''), oi.bahmni_registration_status) AS registration_status,
@@ -2014,6 +2074,7 @@ def _backfill_claim_form_fields():
 				AND IFNULL(NULLIF(v.registration_status, ''), IFNULL(oi.bahmni_registration_status, '')) != '')
 			OR (IFNULL(pcf.package_and_service, '') = '' AND IFNULL(oi.package_and_service, '') != '')
 			OR (IFNULL(pcf.type_of_service, '') = '' AND v.treatment_category IN %(visit_types)s)
+			OR (IFNULL(pcf.treatment_category, '') = '' AND IFNULL(v.department, '') != '')
 		)
 		""",
 		{"visit_types": list(TYPE_OF_SERVICE_MAP)},
@@ -2038,6 +2099,8 @@ def _backfill_claim_form_fields():
 			updates["package_and_service"] = row.bill_package
 		if blank(row.type_of_service) and TYPE_OF_SERVICE_MAP.get(row.treatment_category):
 			updates["type_of_service"] = TYPE_OF_SERVICE_MAP[row.treatment_category]
+		if blank(row.claim_department) and not blank(row.department):
+			updates["treatment_category"] = _get_or_create_department(row.department)
 		if updates:
 			frappe.db.set_value("Patient Claim Form", row.pcf_name, updates)
 

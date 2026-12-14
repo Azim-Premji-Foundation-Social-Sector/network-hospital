@@ -357,15 +357,6 @@ class VisitInvoiceDetails {
 		this.sync_controls();
 	}
 
-	skeleton_cards() {
-		return ["teal", "blue", "purple", "green", "green"]
-			.map(
-				(t) =>
-					`<div class="vid-count vid-tone-${t}"><div class="vid-skeleton"></div><div class="vid-skeleton vid-skeleton-big"></div></div>`
-			)
-			.join("");
-	}
-
 	make_date_control(selector) {
 		// Frappe's own Date field, so dates show in the site's format
 		// (dd-mm-yyyy) with the usual date picker.
@@ -1072,15 +1063,6 @@ class VisitInvoiceDetails {
 		const discount = flt(s.discount);
 		// A payer with nothing in this period is left out (NWP is always shown).
 		const payers = this.payers(s).filter((p, i) => i === 0 || flt(p.value));
-		const share = (part, whole, colour) => `
-			<span class="vid-share"><span class="vid-share-track"><span style="width:${vid_pct(
-				part,
-				whole
-			)}%;${colour ? `background:${colour}` : ""}"></span></span>${vid_pct(
-			part,
-			whole
-		)}%</span>`;
-		const dot = (colour) => `<i class="vid-dot" style="background:${colour}"></i>`;
 
 		this.$money.html(`
 			<div class="vid-card-head">
@@ -1088,35 +1070,27 @@ class VisitInvoiceDetails {
 				<div class="vid-card-sub">${__("Amounts are after returns")}</div>
 			</div>
 			<table class="vid-statement">
-				<thead><tr>
-					<th></th><th class="vid-r">${__("Amount")}</th><th class="vid-r vid-share-col">${__("Share")}</th>
-				</tr></thead>
 				<tbody>
 					<tr>
 						<td>${__("Total bill amount")} <span class="vid-muted">(${__("{0} bills", [
 			vid_num(s.bills),
 		])})</span></td>
-						<td class="vid-r">${vid_money(total)}</td><td></td>
+						<td class="vid-r">${vid_money(total)}</td>
 					</tr>
 					<tr class="vid-st-less">
 						<td>${__("Less: paid by patients")}</td>
 						<td class="vid-r">− ${vid_money(s.patient_contribution)}</td>
-						<td class="vid-r">${share(s.patient_contribution, total, VID_PATIENT_PAID_COLOUR)}</td>
 					</tr>
 					<tr class="vid-st-total">
 						<td>${__("Discount given")}</td>
 						<td class="vid-r">${vid_money(discount)}</td>
-						<td class="vid-r">${share(discount, total)}</td>
 					</tr>
-					<tr class="vid-st-group"><td colspan="3">${__("Discount paid by")}</td></tr>
+					<tr class="vid-st-group"><td colspan="2">${__("Discount paid by")}</td></tr>
 					${payers
 						.map(
 							(p) => `<tr class="vid-st-payer">
-								<td>${dot(p.colour)}${vid_esc(p.label)}${
-								p.note ? ` <span class="vid-muted">(${p.note})</span>` : ""
-							}</td>
+								<td>${vid_esc(p.label)}${p.note ? ` <span class="vid-muted">(${p.note})</span>` : ""}</td>
 								<td class="vid-r">${vid_money(p.value)}</td>
-								<td class="vid-r">${share(p.value, discount, p.colour)}</td>
 							</tr>`
 						)
 						.join("")}
@@ -1137,7 +1111,6 @@ class VisitInvoiceDetails {
 			return;
 		}
 		const shown = this.state.all_heads ? heads : heads.slice(0, VID_HEADS_SHOWN);
-		const discount = flt(s.discount);
 		const amount = (v) => (flt(v) ? vid_money(v) : `<span class="vid-zero">—</span>`);
 		// Payer columns that are empty for every account head are left out.
 		const payer_cols = [
@@ -1150,11 +1123,6 @@ class VisitInvoiceDetails {
 			{ key: "hospital", label: __("Hospital (additional)"), colour: VID_HOSPITAL_COLOUR },
 			{ key: "other_donor", label: __("Other donor"), colour: VID_DONOR_COLOURS[0] },
 		].filter((c) => heads.some((h) => flt(h[c.key])));
-		const share_bar = (part) =>
-			`<span class="vid-share"><span class="vid-share-track"><span style="width:${vid_pct(
-				part,
-				discount
-			)}%"></span></span>${vid_pct(part, discount)}%</span>`;
 		this.$root.find(".vid-top-grid").removeClass("vid-top-one");
 		this.$heads.show().html(`
 			<div class="vid-card-head">
@@ -1168,24 +1136,17 @@ class VisitInvoiceDetails {
 						<th class="vid-r">${__("Bills")}</th>
 						<th class="vid-r">${__("Bill amount")}</th>
 						<th class="vid-r vid-col-hl">${__("Discount")}</th>
-						<th class="vid-r vid-share-col">${__("Share")}</th>
-						${payer_cols
-							.map(
-								(c) =>
-									`<th class="vid-r"><i class="vid-dot" style="background:${c.colour}"></i>${c.label}</th>`
-							)
-							.join("")}
+						${payer_cols.map((c) => `<th class="vid-r">${c.label}</th>`).join("")}
 					</tr></thead>
 					<tbody>${shown
 						.map(
 							(h) => `<tr>
-								<td class="vid-wrap-cell"><span class="vid-head-name vid-head-name-sm">${vid_esc(
-									h.account_head
-								)}</span></td>
+								<td><span class="vid-head-one" title="${vid_esc(h.account_head)}">${vid_esc(
+								h.account_head
+							)}</span></td>
 								<td class="vid-r">${vid_num(h.bills)}</td>
 								<td class="vid-r">${vid_money(h.total_bill)}</td>
 								<td class="vid-r vid-col-hl"><b>${vid_money(h.discount)}</b></td>
-								<td class="vid-r">${share_bar(h.discount)}</td>
 								${payer_cols.map((c) => `<td class="vid-r">${amount(h[c.key])}</td>`).join("")}
 							</tr>`
 						)
@@ -1209,10 +1170,20 @@ class VisitInvoiceDetails {
 	// and its table scrolls inside, so both cards end on the same line.
 	fit_heads() {
 		const $h = this.$heads;
+		const $rows = $h.find(".vid-heads-table tbody tr");
 		$h.css("height", "");
+		$rows.show();
 		if (!$h.is(":visible") || window.innerWidth < 1400) return;
 		const height = this.$money.outerHeight();
 		if (height) $h.css("height", height);
+		// While only the top account heads are shown, hide any row that would
+		// be cut off at the bottom; "Show all" below opens the rest.
+		const wrap = $h.find(".vid-heads-wrap")[0];
+		if (!wrap || this.state.all_heads || !$h.find(".vid-heads-toggle").length) return;
+		const bottom = wrap.getBoundingClientRect().top + wrap.clientHeight;
+		$rows.each((i, tr) => {
+			if (tr.getBoundingClientRect().bottom > bottom + 1) $(tr).hide();
+		});
 	}
 
 	returns_note(s) {
@@ -1414,6 +1385,13 @@ class VisitInvoiceDetails {
 						  ),
 			},
 			{
+				// the department from Bahmni's Consultation form
+				label: __("Treatment Category"),
+				key: "department",
+				html: (r) =>
+					r.department ? vid_esc(r.department) : `<span class="vid-zero">—</span>`,
+			},
+			{
 				label: __("Diagnosis / Doctor"),
 				key: "diagnosis_doctor",
 				html: (r) =>
@@ -1474,11 +1452,13 @@ class VisitInvoiceDetails {
 			{
 				label: __("Account head"),
 				key: "account_head",
-				cls: "vid-wrap-cell",
 				html: (r) =>
-					`<span class="vid-head-name">${vid_esc(
-						r.discount_account_head
-					)}</span><span class="vid-sub">${vid_esc(r.discount_method || "")}</span>`,
+					two(
+						`<span class="vid-clip vid-clip-head" title="${vid_esc(
+							r.discount_account_head
+						)}">${vid_esc(r.discount_account_head)}</span>`,
+						vid_esc(r.discount_method || "")
+					),
 			},
 			{
 				label: __("Discount method"),
@@ -1866,6 +1846,7 @@ class VisitInvoiceDetails {
    tables scroll inside their own box instead. */
 .vid-page{max-width:100%;min-width:0;overflow-x:clip;font-family:var(--font-stack,"InterVariable","Inter",-apple-system,sans-serif);}
 .vid-page button,.vid-page input,.vid-page select,.vid-page table{font-family:inherit;}
+.vid-page{padding-left:16px;padding-right:16px;}
 .vid-page > *{min-width:0;max-width:100%;}
 .vid-page,.vid-card{--c-ink:var(--vid-ink);--c-head:var(--card-bg);--c-th:var(--vid-head);--c-line:var(--vid-line);--c-th-line:var(--vid-line);--c-hover:var(--subtle-fg,#f8f9fa);}
 .vid-loading .vid-table-wrap,.vid-loading .vid-kpis,.vid-loading .vid-check{opacity:.55;transition:opacity .15s;}
@@ -1894,7 +1875,7 @@ class VisitInvoiceDetails {
 .vid-pipe-head{display:flex;gap:10px;align-items:flex-start;min-height:42px;margin-bottom:2px;}
 .vid-pipe-head > span:last-child{display:flex;flex-direction:column;font-size:12px;color:var(--text-muted);line-height:1.35;}
 .vid-pipe-head b{font-size:13px;color:var(--text-color);}
-.vid-pipe-no{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--vid-accent);color:#fff;font-size:12px;font-weight:600;
+.vid-pipe-no{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--vid-accent);color:var(--card-bg,#fff);font-size:12px;font-weight:600;
 	display:flex;align-items:center;justify-content:center;}
 .vid-pipe-arrow{display:flex;align-items:center;justify-content:center;color:var(--gray-400,#98a2b3);padding-top:44px;}
 .vid-node{--n-bg:#fff;--n-line:#e4e7ec;--n-bar:#98a2b3;display:flex;flex-direction:column;gap:2px;text-align:left;width:100%;
@@ -1906,15 +1887,6 @@ button.vid-node:focus-visible{outline:2px solid var(--n-bar);outline-offset:2px;
 .vid-node-label{font-size:12px;font-weight:600;color:var(--text-muted);}
 .vid-node-value{font-size:22px;font-weight:600;line-height:1.2;color:var(--text-color);font-variant-numeric:tabular-nums;}
 .vid-node-note{font-size:12px;color:var(--text-muted);line-height:1.4;}
-.vid-node-lines{display:flex;flex-direction:column;gap:2px;margin-top:4px;padding-top:6px;border-top:1px dashed var(--n-line);}
-.vid-node-line{font-size:12px;color:var(--text-color);line-height:1.4;}
-.vid-node-line b{font-variant-numeric:tabular-nums;}
-.vid-node-line .vid-dot{width:7px;height:7px;margin-right:6px;}
-.vid-node-status{margin-top:6px;}
-.vid-node-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--text-color);line-height:1.6;}
-.vid-node-row b{font-variant-numeric:tabular-nums;}
-.vid-node-row .vid-dot{width:7px;height:7px;margin-right:6px;}
-.vid-node-status .vid-statuslegend{display:flex;flex-wrap:wrap;gap:2px 10px;}
 .vid-node-why{font-size:12px;color:var(--text-muted);margin-top:2px;font-weight:600;}
 /* One colour: every box that goes on has the accent bar; a box where the
    data stops is dashed and grey. */
@@ -1932,7 +1904,7 @@ button.vid-node:focus-visible{outline:2px solid var(--n-bar);outline-offset:2px;
 .vid-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 24px;flex-wrap:wrap;}
 .vid-intro-text{display:flex;flex-direction:column;gap:2px;min-width:0;}
 .vid-scope{font-size:14px;font-weight:600;color:var(--vid-ink);}
-.vid-intro-sub{font-size:13px;color:var(--text-muted);max-width:760px;line-height:1.45;}
+.vid-intro-sub{font-size:13px;color:var(--text-muted);max-width:860px;line-height:1.45;text-wrap:pretty;}
 .vid-context{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:12px;color:var(--text-muted);}
 .vid-context > span{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--vid-line);border-radius:999px;background:var(--card-bg);}
 .vid-sync .vid-dot{width:7px;height:7px;margin:0;background:var(--green-500,#12b76a);}
@@ -1963,70 +1935,21 @@ button.vid-node:focus-visible{outline:2px solid var(--n-bar);outline-offset:2px;
 .vid-count{--t-ink:var(--vid-ink);--t-dot:var(--gray-400,#98a2b3);--t-line:var(--vid-line);position:relative;display:flex;flex-direction:column;
 	padding:14px 16px 14px;text-align:left;font:inherit;width:100%;min-width:0;background:var(--card-bg);
 	border:1px solid var(--vid-line);border-radius:var(--vid-radius);box-shadow:0 1px 2px rgba(16,24,40,.04);}
-.vid-tone-teal{--t-dot:var(--cyan-500,#06aed4);}
-.vid-tone-blue{--t-dot:var(--blue-500,#2e90fa);}
-.vid-tone-purple{--t-dot:var(--purple-500,#7a5af8);}
 .vid-tone-amber{--t-dot:var(--orange-500,#f79009);--t-ink:var(--text-on-orange,#b54708);}
-.vid-tone-ok{--t-dot:var(--green-500,#12b76a);--t-ink:var(--vid-green);}
-.vid-tone-green{--t-dot:var(--green-500,#12b76a);}
 .vid-count-label{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--text-muted);}
-.vid-count-label::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--t-dot);flex:none;}
 .vid-count-value{font-size:22px;font-weight:600;color:var(--t-ink);font-variant-numeric:tabular-nums;margin-top:6px;line-height:1.15;
 	white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.vid-count-what{font-size:12px;color:var(--text-muted);margin-top:3px;line-height:1.4;}
 .vid-count-note{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--vid-line);font-size:12px;color:var(--text-muted);}
 .vid-count-note:empty{display:none;}
-.vid-count-note:has(.vid-statusbar){display:block;}
-.vid-split{font-size:12px;color:var(--text-muted);line-height:1.5;display:inline-flex;align-items:center;}
-.vid-split b{color:var(--text-color);font-weight:600;font-variant-numeric:tabular-nums;margin-right:4px;}
-.vid-split .vid-dot{width:7px;height:7px;margin-right:5px;}
-.vid-statusbar{display:flex;width:100%;height:6px;border-radius:3px;overflow:hidden;background:var(--vid-line);margin-bottom:7px;gap:1px;}
-.vid-statuslegend{display:flex;flex-wrap:wrap;gap:2px 10px;}
-.vid-count-foot{margin-top:auto;padding-top:10px;font-size:12px;font-weight:600;color:var(--vid-accent);}
 .vid-count-action{cursor:pointer;transition:border-color .15s,box-shadow .15s;}
 .vid-count-action:hover,.vid-count-action.active{border-color:var(--vid-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--vid-accent) 14%,transparent);}
 .vid-count-action:focus-visible{outline:2px solid var(--vid-accent);outline-offset:2px;}
 
-/* Bahmni <-> Odoo check: visits on the left, bills on the right */
-.vid-check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
-.vid-check-group{padding:12px 18px 16px;min-width:0;}
-.vid-check-group + .vid-check-group{border-left:1px solid var(--vid-line);}
-.vid-check-group-title{display:flex;align-items:center;font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:10px;}
-.vid-check-cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
-.vid-check-cell{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;text-align:left;font:inherit;min-width:0;
-	border:1px solid var(--vid-line);border-radius:8px;background:var(--card-bg);cursor:pointer;transition:border-color .15s,background .15s;}
-.vid-check-cell:hover:not(:disabled){border-color:var(--vid-accent);background:var(--subtle-fg,#f8f9fa);}
-.vid-check-cell:disabled{cursor:default;}
-.vid-check-cell:focus-visible{outline:2px solid var(--vid-accent);outline-offset:2px;}
-.vid-check-label{font-size:12px;font-weight:500;color:var(--text-color);}
-.vid-check-value{font-size:22px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--vid-ink);}
-.vid-check-sub{font-size:12px;color:var(--text-muted);line-height:1.35;}
-.vid-check-ok .vid-check-value{color:var(--vid-green);}
-.vid-check-warn{border-color:color-mix(in srgb,var(--orange-500,#f79009) 45%,var(--vid-line));background:color-mix(in srgb,var(--orange-500,#f79009) 6%,var(--card-bg,#fff));}
-.vid-check-warn .vid-check-value{color:var(--text-on-orange,#b54708);}
-.vid-check-red .vid-check-value{color:var(--text-on-red,#b42318);}
 .vid-check-list .vid-table-wrap{max-height:60vh;border:1px solid var(--vid-line);border-radius:8px;}
 .vid-check-list-note{font-size:12px;margin-bottom:8px;}
 .vid-check-list{padding:0;gap:0;}
 .vid-check-detail{max-width:320px;}
 
-/* Needs attention: three tiles, each opens its list in the table */
-.vid-attention{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
-.vid-attention:empty{display:none;}
-.vid-att-row{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;border:1px solid var(--vid-line);border-radius:var(--vid-radius);
-	background:var(--card-bg);text-align:left;font:inherit;cursor:pointer;position:relative;overflow:hidden;transition:border-color .15s,background .15s;}
-.vid-att-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--a-colour,var(--gray-400));}
-.vid-att-row:hover{background:var(--subtle-fg,#f8f9fa);}
-.vid-att-row.active{border-color:var(--a-colour);background:var(--a-bg,var(--subtle-fg));}
-.vid-att-row:focus-visible{outline:2px solid var(--vid-accent);outline-offset:2px;}
-.vid-att-count{min-width:40px;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--a-colour);}
-.vid-att-text{display:flex;flex-direction:column;flex:1;min-width:0;font-size:12px;color:var(--text-muted);line-height:1.35;}
-.vid-att-text b{font-size:13px;color:var(--text-color);font-weight:600;}
-.vid-att-go{color:var(--text-muted);font-size:16px;}
-.vid-att-slate{--a-colour:var(--gray-600,#475467);--a-bg:var(--gray-50,#f9fafb);}
-.vid-att-amber{--a-colour:var(--orange-600,#dc6803);--a-bg:var(--bg-orange,#fffaf0);}
-.vid-att-red{--a-colour:var(--red-600,#d92d20);--a-bg:var(--bg-red,#fff5f4);}
-.vid-att-ok{--a-colour:var(--green-600,#039855);--a-bg:var(--vid-hl);}
 
 /* Bill summary (statement) and account heads */
 .vid-statement{width:100%;border-collapse:collapse;font-size:13px;}
@@ -2040,15 +1963,11 @@ button.vid-node:focus-visible{outline:2px solid var(--n-bar);outline-offset:2px;
 .vid-st-total td.vid-r:nth-child(2){font-size:14px;}
 .vid-st-group td{font-size:12px;color:var(--text-muted);font-weight:600;padding-top:14px;padding-bottom:4px;}
 .vid-st-payer td:first-child{padding-left:22px;}
-.vid-share-col{width:120px;}
-.vid-share{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;color:var(--text-muted);font-size:12px;font-variant-numeric:tabular-nums;}
-.vid-share-track{display:inline-block;width:52px;height:5px;border-radius:3px;background:var(--vid-line);overflow:hidden;}
-.vid-share-track span{display:block;height:100%;background:var(--green-500,#12b76a);border-radius:3px;}
-.vid-returns-line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--text-on-red,#b42318);background:var(--bg-red,#fff5f4);}
-.vid-returns-line .vid-link{color:var(--text-on-red,#b42318);}
+.vid-returns-line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--text-muted);background:var(--subtle-fg,#f8f9fa);border-top:1px solid var(--vid-line);}
+.vid-returns-line .vid-link{color:var(--vid-accent);font-weight:600;}
 .vid-returns-note{border:0;background:transparent;padding:0;font-size:12px;cursor:pointer;}
 /* Bill summary (left) and Discount by account head (right), side by side */
-.vid-top-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:start;}
+.vid-top-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;align-items:start;}
 .vid-top-grid > .vid-heads-card{display:flex;flex-direction:column;}
 .vid-top-grid > .vid-heads-card .vid-heads-wrap{flex:1 1 auto;min-height:0;}
 .vid-top-grid.vid-top-one{grid-template-columns:minmax(0,1fr);}
@@ -2057,16 +1976,15 @@ button.vid-node:focus-visible{outline:2px solid var(--n-bar);outline-offset:2px;
 .vid-heads-wrap{overflow:auto;}
 .vid-heads-table{font-size:13px;}
 .vid-heads-table td,.vid-heads-table th{padding:9px 8px;}
-.vid-heads-table .vid-share-track{width:36px;}
-.vid-heads-table .vid-share-col{width:auto;}
 .vid-heads-table td:first-child,.vid-heads-table th:first-child{padding-left:18px;}
 .vid-heads-table td:last-child,.vid-heads-table th:last-child{padding-right:18px;}
-.vid-heads-table th .vid-dot{width:7px;height:7px;margin-right:5px;}
+/* Table lines: a line between every row and every column */
+.vid-statement tbody td{border-bottom:1px solid var(--vid-line);}
+.vid-statement tbody tr:last-child td{border-bottom:0;}
+.vid-statement th+th,.vid-statement td+td,.vid-heads-table th+th,.vid-heads-table td+td{border-left:1px solid var(--vid-line);}
 .vid-table td.vid-wrap-cell{white-space:normal;}
 .vid-table td.vid-claim-cell{min-width:180px;max-width:240px;}
 .vid-reason{display:block;white-space:normal;line-height:1.35;min-width:150px;}
-.vid-head-name{display:block;min-width:120px;max-width:170px;line-height:1.35;white-space:normal;}
-.vid-head-name-sm{min-width:120px;max-width:180px;font-weight:500;}
 .vid-heads-toggle{border:0;background:transparent;color:var(--vid-accent);font-weight:600;font-size:12px;padding:0;cursor:pointer;}
 
 /* List cards: each opens its list in the table below */
@@ -2074,7 +1992,6 @@ button.vid-node:focus-visible{outline:2px solid var(--n-bar);outline-offset:2px;
 .vid-list-card{--l-colour:var(--vid-accent);display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;min-width:0;
 	text-align:left;font:inherit;border:1px solid var(--vid-line);border-radius:var(--vid-radius);background:var(--card-bg);cursor:pointer;
 	position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.04);transition:border-color .15s,box-shadow .15s,background .15s;}
-.vid-list-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--l-colour);}
 .vid-list-card:hover{border-color:var(--l-colour);}
 .vid-list-card.active{border-color:var(--l-colour);box-shadow:0 0 0 3px color-mix(in srgb,var(--l-colour) 18%,transparent);
 	background:color-mix(in srgb,var(--l-colour) 5%,var(--card-bg,#fff));}
@@ -2099,22 +2016,6 @@ button.vid-node:focus-visible{outline:2px solid var(--n-bar);outline-offset:2px;
 .vid-results-note{font-size:12px;color:var(--text-muted);flex:1;min-width:240px;}
 .vid-results > .vid-results-note{padding:9px 18px;border-bottom:1px solid var(--vid-line);background:var(--vid-head);}
 .vid-patient-page .vid-kpis{grid-template-columns:repeat(4,minmax(0,1fr));}
-.vid-views{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:8px;background:var(--control-bg,#f3f3f3);}
-.vid-views-label{display:none;}
-.vid-view{border:0;background:transparent;padding:4px 12px;font-size:13px;font-weight:500;color:var(--text-muted);border-radius:6px;}
-.vid-view:hover{color:var(--text-color);}
-.vid-view.active{background:var(--card-bg);color:var(--text-color);font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.1);}
-.vid-tabs{display:inline-flex;gap:4px;flex-wrap:wrap;}
-.vid-tab{border:1px solid var(--vid-line);background:var(--card-bg);padding:4px 12px;font-size:13px;font-weight:500;color:var(--text-muted);border-radius:999px;}
-.vid-tab:hover{color:var(--text-color);border-color:var(--gray-400,#98a2b3);}
-.vid-tab.active{background:var(--vid-ink);border-color:var(--vid-ink);color:var(--card-bg);font-weight:600;}
-.vid-tab-amber.active{background:var(--orange-600,#dc6803);border-color:var(--orange-600,#dc6803);color:#fff;}
-.vid-tab-red.active{background:var(--red-600,#d92d20);border-color:var(--red-600,#d92d20);color:#fff;}
-.vid-tab-slate.active{background:var(--gray-600,#475467);border-color:var(--gray-600,#475467);color:#fff;}
-.vid-tab.active .vid-tab-count,.vid-view.active .vid-tab-count{color:inherit !important;opacity:.85;}
-.vid-tab-count{margin-left:6px;font-size:12px;font-weight:600;color:var(--text-muted);font-variant-numeric:tabular-nums;}
-.vid-tab-amber .vid-tab-count{color:var(--text-on-orange,#b54708);}
-.vid-tab-red .vid-tab-count{color:var(--text-on-red,#b42318);}
 .vid-columns-on{border-color:var(--vid-accent) !important;color:var(--vid-accent) !important;}
 /* The card must not clip the Columns menu; its header keeps the rounded corners. */
 .vid-results{overflow:visible;}
@@ -2140,11 +2041,6 @@ body.vid-no-scroll{overflow:hidden;}
 .vid-table th:last-child,.vid-table td:last-child{padding-right:18px;}
 .vid-table tbody tr:last-child td{border-bottom:0;}
 .vid-table tbody tr:hover td{background:var(--subtle-fg,#f8f9fa);}
-/* Money columns: a coloured dot in the heading names the payer; only the
-   discount column is tinted, as the one number the page is about. */
-.vid-table th.vid-col-hl{color:var(--vid-green);}
-.vid-table td.vid-col-hl{background:var(--vid-hl);color:var(--vid-green);}
-.vid-table th.vid-col-pt::before,.vid-table th.vid-col-nwp::before,.vid-table th.vid-col-hosp::before,.vid-table th.vid-col-donor::before{
 	content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;}
 .vid-table th.vid-col-pt::before{background:#f79009;}
 .vid-table th.vid-col-nwp::before{background:var(--blue-500,#2e90fa);}
@@ -2189,30 +2085,6 @@ body.vid-no-scroll{overflow:hidden;}
 .vid-claim-mix{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;}
 .vid-claim-mix .vid-pill{white-space:nowrap;}
 .vid-table td.vid-claims-col{min-width:210px;}
-.vid-vblock{background:var(--card-bg);border:1px solid var(--vid-line);border-radius:8px;overflow:hidden;position:relative;}
-.vid-vblock::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue-500,#2e90fa);}
-.vid-vblock-novisit::before{background:var(--orange-500,#f79009);}
-.vid-vblock-returns::before{background:var(--red-500,#f04438);}
-.vid-vhead{display:flex;justify-content:space-between;align-items:center;gap:6px 16px;flex-wrap:wrap;padding:9px 14px 8px 16px;border-bottom:1px solid var(--vid-line);}
-.vid-vtitle{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;}
-.vid-vtitle .vid-sub{min-height:0;}
-.vid-vclaims{display:flex;gap:10px;flex-wrap:wrap;}
-.vid-vclaim{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);}
-.vid-mini{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;}
-/* Same column widths in every visit block, so the amounts line up. */
-.vid-mini th:nth-child(1){width:19%;}.vid-mini th:nth-child(2){width:18%;}
-.vid-mini th:nth-child(3),.vid-mini th:nth-child(4),.vid-mini th:nth-child(5),.vid-mini th:nth-child(6){width:11%;}
-.vid-mini td{overflow:hidden;text-overflow:ellipsis;}
-.vid-mini th{font-size:12px;font-weight:600;color:var(--text-muted);padding:6px 10px;text-align:left;background:var(--vid-head);white-space:nowrap;}
-.vid-mini td{padding:7px 10px;border-top:1px solid var(--vid-line);vertical-align:top;white-space:nowrap;}
-.vid-mini th:first-child,.vid-mini td:first-child{padding-left:16px;}
-.vid-mini td.vid-wrap{white-space:normal;min-width:140px;}
-.vid-mini .vid-reason{min-width:0;font-size:12px;color:var(--text-muted);margin-top:2px;}
-.vid-mini-hl{color:var(--vid-green);font-weight:600;}
-.vid-mini th.vid-col-pt::before,.vid-mini th.vid-col-nwp::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:1px;}
-.vid-mini th.vid-col-pt::before{background:#f79009;}
-.vid-mini th.vid-col-nwp::before{background:var(--blue-500,#2e90fa);}
-.vid-mini-return td{color:var(--text-on-red,#b42318);}
 
 /* Loading placeholders */
 .vid-skeleton{height:12px;border-radius:4px;background:linear-gradient(90deg,var(--subtle-fg,#f1f1f1) 25%,var(--border-color,#e5e7eb) 50%,var(--subtle-fg,#f1f1f1) 75%);
@@ -2230,52 +2102,99 @@ body.vid-no-scroll{overflow:hidden;}
 	.vid-table th,.vid-table td{padding-left:7px;padding-right:7px;}
 	.vid-table th:first-child,.vid-table td:first-child{padding-left:14px;}
 	.vid-table th.vid-r{min-width:64px;max-width:84px;}
-	.vid-clip-name{max-width:130px;}
-	.vid-head-name{min-width:100px;max-width:140px;}
+	.vid-clip-name{max-width:160px;}
 }
-@media (max-width:1199px){.vid-check-grid{grid-template-columns:minmax(0,1fr);}.vid-check-group + .vid-check-group{border-left:0;border-top:1px solid var(--vid-line);}}
-@media (max-width:991px){.vid-attention{grid-template-columns:minmax(0,1fr);}.vid-check-cells{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.vid-kpis,.vid-patient-page .vid-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media (max-width:767px){
-	.vid-share-track{display:none;}
-	.vid-share-col{width:auto;}
 	.vid-statement td,.vid-statement th{padding-left:12px;padding-right:12px;}
 	.vid-filter-row > .vid-field{flex:1 1 40%;}
 	.vid-results-note{display:none;}
 }
-/* Slate-green theme (the hospital system colour, 2026-12-09): one colour plus greys.
-   Small cards and flow boxes get a full thin slate-green border; table cards keep
-   the plain grey border; card heads a light grey band. */
-.vid-page .vid-card-head{background:#f1f5f5;}
-.vid-node-value,.vid-list-count{color:var(--vid-accent);}
-.vid-node-stop .vid-node-value,.vid-list-zero .vid-list-count{color:var(--text-muted);}
-.vid-list-card{border:1px solid var(--vid-accent);}
-.vid-list-card::before{display:none;}
-.vid-share-track span{background:var(--vid-accent);}
-.vid-table th.vid-col-pt::before{background:#98a2b3;}
-.vid-table th.vid-col-nwp::before,.vid-mini th.vid-col-nwp::before{background:#293d3d;}
-.vid-table th.vid-col-hosp::before{background:#7a9e9e;}
-.vid-table th.vid-col-donor::before{background:#a3c2c2;}
-.vid-mini th.vid-col-pt::before{background:#98a2b3;}
-.vid-vblock::before,.vid-att-row::before{display:none;}
-.vid-pill-opd,.vid-pill-ipd,.vid-pill-daycare,.vid-pill-admitted{background:#edf3f3;color:var(--vid-accent);}
-.vid-pill-yes{background:#edf3f3;color:var(--vid-accent);}
-.vid-patient-link:hover{color:var(--vid-accent);}
-.vid-st-less td.vid-r:nth-child(2){color:var(--text-muted);}
-.vid-card-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
-.vid-ico{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;
-	background:#e0ebeb;color:var(--vid-accent);}
-.vid-node,.vid-list-card{background:#f7fafa;}
-.vid-node-stop .vid-ico{background:#e9ecf0;color:var(--text-muted);}
-.vid-node.vid-node-stop{background:var(--vid-head);}
-button.vid-node:hover,.vid-list-card:hover{background:#edf3f3;}
-/* Light headers (2026-12-09, like the Bahmni app): card headers sit on a very
-   light tint of the page colour with dark text; only the table column headings
-   get a clear (still light) colour. Table bodies stay white. */
-.vid-page{--vid-cardhead-bg:#f1f6f6;--vid-th-bg:#d6e7e7;}
+@media (max-width:991px){.vid-kpis,.vid-patient-page .vid-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* ---- Theme: one colour (slate green, from the hospital system) plus greys.
+   Every colour on the page comes from these tokens; dark mode swaps them. ---- */
+.vid-page{--vid-accent:#293d3d;--vid-cardhead-bg:#f1f6f6;--vid-th-bg:#d6e7e7;--vid-tint:#edf3f3;
+	--vid-ico-bg:#e0ebeb;--vid-accent-line:#c4d8d8;--vid-green:var(--vid-accent);--vid-hl:var(--vid-tint);
+	-webkit-font-smoothing:antialiased;}
+[data-theme="dark"] .vid-page{--vid-accent:#a3c2c2;--vid-cardhead-bg:#1e2828;--vid-th-bg:#253434;--vid-tint:#1b2424;
+	--vid-ico-bg:#253434;--vid-accent-line:#3a5050;}
+
+/* Card and table headings: a light tint, the colour only in the text */
 .vid-page .vid-card-head,.vid-page .vid-results-head{background:var(--vid-cardhead-bg);}
-.vid-page .vid-card-head .vid-card-title,.vid-page .vid-results-title{color:var(--vid-accent);}
-.vid-page .vid-table th,.vid-page .vid-statement th,.vid-page .vid-mini th{background:var(--vid-th-bg);color:var(--vid-accent);}
-.vid-page .vid-table td.vid-col-hl{background:transparent;}
+.vid-page .vid-card-title,.vid-page .vid-results-title{color:var(--vid-accent);}
+.vid-page .vid-table th,.vid-page .vid-statement th{background:var(--vid-th-bg);color:var(--vid-accent);vertical-align:bottom;}
+.vid-scope{font-size:16px;letter-spacing:-.01em;}
+.vid-card-head{flex-wrap:wrap;row-gap:2px;}
+.vid-card-title{white-space:nowrap;}
+.vid-card-top{display:flex;align-items:center;gap:8px;min-width:0;}
+.vid-ico{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;
+	background:var(--vid-ico-bg);color:var(--vid-accent);}
+
+/* Bill summary: reads like a statement; "Discount given" is the number that matters */
+.vid-st-less td.vid-r:nth-child(2){color:var(--text-muted);}
+.vid-st-total td{background:var(--vid-tint);color:var(--vid-accent);}
+.vid-st-total td.vid-r:nth-child(2){font-size:16px;}
+.vid-st-payer td:first-child{position:relative;padding-left:32px;}
+.vid-st-payer td:first-child::before{content:"";position:absolute;left:19px;top:0;bottom:0;border-left:2px solid var(--vid-accent-line);}
+
+/* Discount by account head: one line per head, so every row is the same height */
+.vid-heads-table th{white-space:normal;}
+.vid-page .vid-heads-table th.vid-r{min-width:0;}
+.vid-heads-table td{vertical-align:middle;}
+.vid-head-one{display:block;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;}
+@media (min-width:1700px){.vid-head-one{max-width:240px;}}
+
+/* How the data flows: white boxes with a thin grey border. A box that goes on
+   has the colour along its left edge; a box where the data stops is dashed grey. */
+.vid-page .vid-node{border:1px solid var(--vid-line);background:var(--card-bg);padding:12px 14px;
+	box-shadow:inset 3px 0 0 var(--vid-accent);}
+.vid-page button.vid-node:hover{border-color:var(--vid-accent-line);background:var(--vid-tint);}
+.vid-page button.vid-node:focus-visible{outline:2px solid var(--vid-accent);outline-offset:2px;}
+.vid-page .vid-node.vid-node-stop{border:1px dashed var(--gray-400,#98a2b3);background:var(--vid-head);box-shadow:none;}
+.vid-node-value{color:var(--vid-accent);margin-top:4px;}
+.vid-node-stop .vid-node-value{color:var(--text-muted);}
+.vid-node-stop .vid-ico{background:var(--control-bg,#e9ecf0);color:var(--text-muted);}
+
+/* Open a list: five cards whose label, number and note line up across the row */
+.vid-lists{grid-auto-rows:auto;}
+.vid-page .vid-list-card{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:4px;justify-items:start;
+	border:1px solid var(--vid-line);background:var(--card-bg);padding:12px 14px;}
+.vid-list-card .vid-card-top{align-self:start;}
+.vid-list-count{color:var(--vid-accent);margin-top:2px;}
+.vid-list-zero .vid-list-count{color:var(--text-muted);}
+.vid-page .vid-list-card:hover{border-color:var(--vid-accent-line);background:var(--vid-tint);}
+.vid-page .vid-list-card.active{border-color:var(--vid-accent);background:var(--vid-tint);
+	box-shadow:0 0 0 3px color-mix(in srgb,var(--vid-accent) 15%,transparent);}
+
+/* Records table: no coloured dots in the headings; the discount column is
+   picked out by its text colour only. */
+.vid-clip-head{max-width:190px;}
+.vid-page .vid-table td.vid-col-hl{background:transparent;color:var(--vid-accent);}
+.vid-page .vid-table th.vid-col-hl{color:var(--vid-accent);}
+.vid-table tbody tr:hover td{background:var(--vid-tint);}
+.vid-patient-link:hover,.vid-id:hover{color:var(--vid-accent);}
+/* Status pills: one fixed colour per meaning, same on every page, with a dot
+   so the colour is never the only cue. */
+.vid-page .vid-pill{display:inline-flex;align-items:center;gap:5px;padding:1px 8px 1px 7px;border-radius:999px;border:1px solid transparent;font-size:12px;font-weight:500;line-height:18px;white-space:nowrap;vertical-align:middle;}
+.vid-page .vid-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;}
+.vid-page .vid-pill-opd{background:#eff6ff;color:#1d4ed8;border-color:#dbeafe;}
+.vid-page .vid-pill-ipd{background:#f5f3ff;color:#6d28d9;border-color:#ede9fe;}
+.vid-page .vid-pill-daycare{background:#fdf2f8;color:#be185d;border-color:#fce7f3;}
+.vid-page .vid-pill-admitted{background:#ecfeff;color:#0e7490;border-color:#cffafe;}
+.vid-page .vid-pill-yes{background:#f0fdf4;color:#15803d;border-color:#dcfce7;}
+.vid-page .vid-pill-warn{background:#fff7ed;color:#c2410c;border-color:#ffedd5;}
+.vid-page .vid-pill-pending{background:#fefce8;color:#a16207;border-color:#fef9c3;}
+.vid-page .vid-pill-return{background:#fef2f2;color:#b91c1c;border-color:#fee2e2;}
+.vid-page .vid-pill-muted{background:#f8fafc;color:#64748b;border-color:#e2e8f0;}
+[data-theme="dark"] .vid-page .vid-pill-opd{background:rgba(59,130,246,.15);color:#93c5fd;border-color:transparent;}
+[data-theme="dark"] .vid-page .vid-pill-ipd{background:rgba(139,92,246,.15);color:#c4b5fd;border-color:transparent;}
+[data-theme="dark"] .vid-page .vid-pill-daycare{background:rgba(236,72,153,.15);color:#f9a8d4;border-color:transparent;}
+[data-theme="dark"] .vid-page .vid-pill-admitted{background:rgba(6,182,212,.15);color:#67e8f9;border-color:transparent;}
+[data-theme="dark"] .vid-page .vid-pill-yes{background:rgba(34,197,94,.15);color:#86efac;border-color:transparent;}
+[data-theme="dark"] .vid-page .vid-pill-warn{background:rgba(249,115,22,.15);color:#fdba74;border-color:transparent;}
+[data-theme="dark"] .vid-page .vid-pill-pending{background:rgba(234,179,8,.15);color:#fde047;border-color:transparent;}
+[data-theme="dark"] .vid-page .vid-pill-return{background:rgba(239,68,68,.15);color:#fca5a5;border-color:transparent;}
+[data-theme="dark"] .vid-page .vid-pill-muted{background:rgba(148,163,184,.12);color:#cbd5e1;border-color:transparent;}
 `;
 		document.head.appendChild(style);
 	}
@@ -2344,8 +2263,58 @@ class VisitInvoicePatient {
 					p,
 					data.registration
 				)}${this.money_html(data.summary || {})}</div>` +
-				this.visits_html(data.rows || [], data.claims || [])
+				this.visits_html(data.rows || [], data.claims || [], !!data.can_approve)
 		);
+	}
+
+	// ------------------------------------------------------------ approvals
+
+	decide(claim, status) {
+		// Approve asks once; Send back needs a note for the hospital; Reject
+		// takes an optional reason. The server saves through the claim form's
+		// own rules and permissions.
+		const send = (comment) =>
+			frappe.call({
+				method: `${VID_METHOD}.set_claim_approval`,
+				type: "POST",
+				args: { claim, status, comment: comment || null },
+				freeze: true,
+				freeze_message: __("Saving..."),
+				callback: () => {
+					frappe.show_alert({
+						message: __("{0}: {1}", [claim, __(status)]),
+						indicator:
+							status === "Approved"
+								? "green"
+								: status === "Rejected"
+								? "red"
+								: "orange",
+					});
+					this.load();
+				},
+			});
+		if (status === "Approved") {
+			frappe.confirm(__("Approve claim {0}?", [claim]), () => send());
+			return;
+		}
+		const back = status === "Sent back for revision";
+		const d = new frappe.ui.Dialog({
+			title: back ? __("Send claim {0} back", [claim]) : __("Reject claim {0}", [claim]),
+			fields: [
+				{
+					fieldname: "comment",
+					fieldtype: "Small Text",
+					label: back ? __("What should the hospital fix?") : __("Reason (optional)"),
+					reqd: back ? 1 : 0,
+				},
+			],
+			primary_action_label: back ? __("Send back") : __("Reject"),
+			primary_action: (v) => {
+				d.hide();
+				send(v.comment);
+			},
+		});
+		d.show();
 	}
 
 	// -------------------------------------------------------------- helpers
@@ -2476,7 +2445,7 @@ class VisitInvoicePatient {
 	profile_html(p, reg) {
 		const item = (label, value) =>
 			value || value === 0
-				? `<div class="vid-pt-item"><span>${label}</span><b>${value}</b></div>`
+				? `<div class="vid-pt-item"><dt>${label}</dt><dd>${value}</dd></div>`
 				: "";
 		const place = [p.village, p.block, p.district, p.state, p.pincode]
 			.filter(Boolean)
@@ -2487,7 +2456,7 @@ class VisitInvoicePatient {
 				<div class="vid-card-title">${__("Patient details")}</div>
 				<div class="vid-card-sub">${__("from Bahmni and the Patient Registration")}</div>
 			</div>
-			<div class="vid-pt-grid">
+			<dl class="vid-pt-grid">
 				${item(__("Age"), p.age ? vid_esc(p.age) : "")}
 				${item(__("Gender"), vid_esc(p.gender || ""))}
 				${item(__("Place"), place)}
@@ -2504,7 +2473,7 @@ class VisitInvoicePatient {
 				)}
 				${item(__("First visit"), vid_date(p.first_visit))}
 				${item(__("Last visit"), vid_date(p.last_visit))}
-			</div>
+			</dl>
 		</section>`;
 	}
 
@@ -2627,7 +2596,7 @@ class VisitInvoicePatient {
 		}`;
 	}
 
-	visits_html(rows, claims) {
+	visits_html(rows, claims, can_approve) {
 		// One table: each visit once, its bills (and returns) under it, and
 		// on every bill the claim it became, or why it has none.
 		const claim_of = Object.fromEntries(claims.map((c) => [c.name, c]));
@@ -2643,9 +2612,42 @@ class VisitInvoicePatient {
 			if (r.invoice_name || r.is_return || r.no_bill) by_key[key].items.push(r);
 		}
 		const used = new Set(rows.map((r) => r.claim_id).filter(Boolean));
-		const claim_cols = this.claim_columns(claims.filter((c) => used.has(c.name)));
-		const span = 6 + claim_cols.length;
+		// Name and MRN sit at the front, frozen with the claim; the claim form's
+		// other fields follow the bill columns and scroll.
+		const FRONT = [
+			__("Name"),
+			__("MRN"),
+			__("Service"),
+			__("Treatment category"),
+			__("Diagnosis"),
+		];
+		const claim_cols = this.claim_columns(claims.filter((c) => used.has(c.name))).filter(
+			([label]) => !FRONT.includes(label)
+		);
+		// 3 frozen (claim, name, MRN) + type of service + treatment category
+		// + final diagnosis + 5 bill columns + claim fields + Action
+		const span = 12 + claim_cols.length;
 		const other_claims = claims.filter((c) => !used.has(c.name));
+		// Approve / Send back / Reject, under the claim's status, for claims
+		// still waiting for a decision. The server checks the user may decide.
+		const OPEN = ["Pending for approval", "Sent back for revision"];
+		const actions = (c) => {
+			if (!can_approve || !c.name || !OPEN.includes(c.approval_status)) return "";
+			const btn = (status, label, cls) =>
+				`<button type="button" class="btn btn-xs ${cls} vid-act" data-claim="${vid_esc(
+					c.name
+				)}" data-status="${status}">${label}</button>`;
+			return `<div class="vid-pt-actions">${btn("Approved", __("Approve"), "btn-primary")}${
+				c.approval_status === "Sent back for revision"
+					? ""
+					: btn("Sent back for revision", __("Send back"), "btn-default")
+			}${btn("Rejected", __("Reject"), "btn-default vid-act-reject")}</div>`;
+		};
+		this.$root
+			.off("click", ".vid-act")
+			.on("click", ".vid-act", (e) =>
+				this.decide(e.currentTarget.dataset.claim, e.currentTarget.dataset.status)
+			);
 
 		const visit_head = (r, items) => {
 			let visit;
@@ -2713,9 +2715,10 @@ class VisitInvoicePatient {
 				return `<span class="vid-muted">${__("Paid in full · no claim needed")}</span>`;
 			if (r.claim_state === "claimed" && r.claim_id) {
 				const c = claim_of[r.claim_id] || {};
-				return `${this.link("Patient Claim Form", r.claim_id)} ${this.approval_pill(
-					c.approval_status || r.claim_approval
-				)}`;
+				return this.two(
+					this.link("Patient Claim Form", r.claim_id),
+					this.approval_pill(c.approval_status || r.claim_approval)
+				);
 			}
 			const rejected = r.claim_state === "rejected";
 			return this.two(
@@ -2760,13 +2763,40 @@ class VisitInvoicePatient {
 				fund(__("Other donor"), r.other_donor_contribution, r.other_donor_name),
 				fund(__("Hospital"), r.hospital_additional_contribution),
 			].join("");
+			const claim =
+				r.claim_state === "claimed" && r.claim_id ? claim_of[r.claim_id] || {} : {};
+			const pname = claim.name1 || r.patient_name;
 			return `<tr class="vid-pt-bill ${r.is_return ? "vid-row-return" : ""}">
+				<td class="vid-claim-cell vid-pt-fix vid-pt-fix1">${claim_cell(r)}</td>
+				<td class="vid-pt-fix vid-pt-fix2">${
+					pname
+						? `<b class="vid-clip" title="${vid_esc(pname)}">${vid_esc(pname)}</b>`
+						: `<span class="vid-zero">—</span>`
+				}</td>
+				<td class="vid-pt-fix vid-pt-fix3">${vid_esc(claim.patient_id || r.patient_id || "")}</td>
+				<td>${
+					// OPD / IPD / Day Care: the claim's own, else the Bahmni visit type
+					claim.type_of_service
+						? this.service_pill(claim.type_of_service)
+						: r.treatment_category
+						? this.visit_type_pill(r.treatment_category)
+						: `<span class="vid-zero">—</span>`
+				}</td>
+				<td>${
+					// the department: the claim's own, else the Bahmni visit's
+					claim.treatment_category || r.department
+						? vid_esc(claim.treatment_category || r.department)
+						: `<span class="vid-zero">—</span>`
+				}</td>
+				<td class="vid-pt-wide">${(() => {
+					const d = (claim.final_diagnosis || r.diagnosis || "").trim();
+					return d ? vid_esc(d) : `<span class="vid-zero">—</span>`;
+				})()}</td>
 				<td>${this.two(bill, vid_date(r.is_return ? r.return_date : r.invoice_date))}</td>
 				<td class="vid-r">${this.amount(r.total_bill)}</td>
 				<td class="vid-r vid-col-hl"><b>${this.amount(r.discount_amount)}</b></td>
 				<td class="vid-r">${this.amount(r.patient_contribution)}</td>
 				<td class="vid-pt-paidby">${paid_by || `<span class="vid-zero">—</span>`}</td>
-				<td class="vid-claim-cell">${claim_cell(r)}</td>
 				${claim_cols
 					.map(([, fn, cls]) => {
 						const c =
@@ -2779,24 +2809,29 @@ class VisitInvoicePatient {
 						}</td>`;
 					})
 					.join("")}
+				<td class="vid-pt-act">${
+					r.claim_state === "claimed" && r.claim_id
+						? actions(claim_of[r.claim_id] || {})
+						: ""
+				}</td>
 			</tr>`;
 		};
 
 		const body = groups
 			.map((g) => visit_head(g.head, g.items) + g.items.map(bill_row).join(""))
 			.join("");
-		const visits = groups.filter((g) => g.head.visit_id || g.head.admitted_visit_id).length;
-		const bills = rows.filter((r) => r.invoice_name && !r.is_return).length;
 		const others = other_claims.length
 			? `<div class="vid-results-note">${__("Other claims of this patient")}: ${other_claims
 					.map(
 						(c) =>
 							`${this.link("Patient Claim Form", c.name)} ${this.approval_pill(
 								c.approval_status
-							)}`
+							)}${actions(c)}`
 					)
 					.join(" · ")}</div>`
 			: "";
+		const visits = groups.filter((g) => g.head.visit_id || g.head.admitted_visit_id).length;
+		const bills = rows.filter((r) => r.invoice_name && !r.is_return).length;
 		return `<section class="vid-card vid-results">
 			<div class="vid-results-head"><div class="vid-results-title">${__(
 				"Visits, bills and claims"
@@ -2805,19 +2840,25 @@ class VisitInvoicePatient {
 			vid_num(bills),
 		])}</span></div>
 			<div class="vid-results-note">${__(
-				"Newest first. Each shaded line is a visit, with its bills from Odoo under it. Only bills with a discount are shown, each with its one claim."
+				"Newest first. Each coloured line is a visit, with its bills from Odoo under it. Only bills with a discount are shown, each with its one claim."
 			)}</div>
 			${
 				rows.length
 					? `<div class="vid-table-wrap"><table class="vid-table vid-pt-table">
 				<thead><tr>
+					<th class="vid-pt-fix vid-pt-fix1">${__("Claim")}</th>
+					<th class="vid-pt-fix vid-pt-fix2">${__("Name")}</th>
+					<th class="vid-pt-fix vid-pt-fix3">${__("MRN")}</th>
+					<th>${__("Type of Service")}</th>
+					<th>${__("Treatment Category")}</th>
+					<th class="vid-pt-wide">${__("Final Diagnosis")}</th>
 					<th>${__("Bill")}</th>
 					<th class="vid-r">${__("Total bill")}</th>
 					<th class="vid-r vid-col-hl">${__("Discount")}</th>
 					<th class="vid-r">${__("Patient paid")}</th>
 					<th>${__("Discount paid by")}</th>
-					<th>${__("Claim")}</th>
 					${claim_cols.map(([label, , cls]) => `<th class="${cls || ""}">${vid_esc(label)}</th>`).join("")}
+					<th class="vid-pt-act">${__("Action")}</th>
 				</tr></thead>
 				<tbody>${body}</tbody>
 			</table></div>`
@@ -2834,85 +2875,101 @@ class VisitInvoicePatient {
 		const style = document.createElement("style");
 		style.id = "vid-patient-style";
 		style.textContent = `
-.vid-pt-hero{display:flex;flex-direction:column;gap:10px;}
-.vid-pt-back{font-size:13px;color:var(--text-muted);font-weight:500;align-self:flex-start;border:0;background:transparent;padding:0;cursor:pointer;}
-.vid-pt-back:hover{color:var(--text-color);text-decoration:none;}
+/* Patient page: its own single colour (teal) so it reads as a different page
+   from the slate-green overview. Every colour comes from these tokens. */
+.vid-page.vid-patient-page{--vid-accent:#0f766e;--vid-cardhead-bg:#eef7f5;--vid-th-bg:#cfe9e3;--vid-tint:#e6f4f1;
+	--vid-ico-bg:#d5eee8;--vid-accent-line:#b9e0d7;}
+[data-theme="dark"] .vid-page.vid-patient-page{--vid-accent:#5fc4b6;--vid-cardhead-bg:#172826;--vid-th-bg:#1d3532;
+	--vid-tint:#162523;--vid-ico-bg:#1d3532;--vid-accent-line:#2d4d48;}
+
+/* Hero: who this is, and the way back to the list */
+.vid-pt-hero{display:flex;flex-direction:column;gap:10px;padding:16px 20px;border-radius:var(--vid-radius);
+	border:1px solid var(--vid-accent-line);background:var(--vid-cardhead-bg);}
+.vid-pt-back{align-self:flex-start;border:0;background:transparent;padding:0;font-size:13px;font-weight:500;color:var(--vid-accent);cursor:pointer;}
+.vid-pt-back:hover{text-decoration:underline;}
+.vid-pt-back:focus-visible{outline:2px solid var(--vid-accent);outline-offset:2px;border-radius:4px;}
 .vid-pt-hero-main{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
 .vid-pt-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;
-	background:var(--bg-blue,#e8f1fd);color:var(--text-on-blue,#1d5fb8);font-weight:600;font-size:16px;}
+	background:var(--vid-accent);color:var(--card-bg,#fff);font-weight:600;font-size:16px;}
 .vid-pt-hero-text{flex:1;min-width:200px;}
-.vid-pt-name{font-size:20px;font-weight:600;color:var(--heading-color,var(--text-color));line-height:1.25;}
-.vid-pt-facts{font-size:13px;color:var(--text-muted);margin-top:3px;}
+.vid-pt-name{font-size:20px;font-weight:600;line-height:1.25;letter-spacing:-.01em;color:var(--vid-accent);}
+.vid-pt-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px;color:var(--text-muted);}
+.vid-pt-fact{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border-radius:999px;font-size:12px;
+	background:var(--card-bg);border:1px solid var(--vid-accent-line);color:var(--text-muted);}
 .vid-pt-facts b{color:var(--text-color);font-weight:600;}
-.vid-pt-sep{margin:0 7px;color:var(--gray-400,#98a2b3);}
 .vid-pt-hero-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.vid-patient-page .vid-pt-hero-actions .vid-pill{background:var(--card-bg);border:1px solid var(--vid-accent-line);color:var(--vid-accent);}
+.vid-pt-hero-actions .btn{background:var(--vid-accent);border-color:var(--vid-accent);color:var(--card-bg,#fff);font-weight:600;}
+
+/* Four number cards: label, the number, one line of detail */
+.vid-patient-page .vid-kpis{grid-template-columns:repeat(4,minmax(0,1fr));}
+@media (max-width:991px){.vid-page.vid-patient-page .vid-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.vid-patient-page .vid-count-label{font-weight:500;}
+.vid-patient-page .vid-count-value{font-size:24px;margin-top:4px;color:var(--vid-accent);}
+.vid-patient-page .vid-count-note{margin-top:4px;padding-top:0;border-top:0;line-height:1.4;}
+/* "Not claimed yet" above zero is the one card that may need action */
+.vid-patient-page .vid-tone-amber{border-color:var(--orange-300,#fec84b);
+	background:color-mix(in srgb,var(--orange-500,#f79009) 5%,var(--card-bg,#fff));}
+.vid-patient-page .vid-tone-amber .vid-count-value{color:var(--text-on-orange,#b54708);}
+
+/* Patient details and Claimed amounts side by side, as two label | value lists */
 .vid-pt-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch;}
-.vid-pt-top .vid-money{max-width:none !important;}
-.vid-pt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px;padding:14px 18px;}
-@media (max-width:1399px){.vid-pt-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
-.vid-pt-item{display:flex;flex-direction:column;gap:2px;min-width:0;}
-.vid-pt-item span{font-size:12px;color:var(--text-muted);}
-.vid-pt-item b{font-size:13px;font-weight:600;color:var(--text-color);overflow-wrap:anywhere;}
-.vid-patient-page .vid-money{max-width:520px;}
-.vid-pt-bills{display:block;min-width:120px;max-width:220px;white-space:normal;line-height:1.35;}
-.vid-patient-link{color:var(--text-color);font-weight:600;}
-.vid-patient-link:hover{color:#0b6580;text-decoration:underline;}
+.vid-pt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;padding:2px 18px 6px;margin:0;}
+.vid-pt-item{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0;padding:9px 0;
+	border-bottom:1px solid var(--vid-line);}
+.vid-pt-item:nth-last-child(-n+2){border-bottom:0;}
+.vid-pt-item dt{margin:0;flex:none;max-width:55%;font-size:13px;font-weight:400;color:var(--text-muted);}
+.vid-pt-item dd{margin:0;min-width:0;text-align:right;font-size:13px;font-weight:600;color:var(--text-color);overflow-wrap:anywhere;}
+.vid-pt-item dd .vid-muted{display:block;font-size:12px;font-weight:400;}
+.vid-patient-page .vid-money{max-width:none;}
+.vid-patient-page .vid-st-total td{background:var(--vid-tint);color:var(--vid-accent);}
 @media (max-width:991px){.vid-pt-top{grid-template-columns:minmax(0,1fr);}}
+@media (max-width:1199px) and (min-width:992px),(max-width:575px){
+	.vid-pt-grid{grid-template-columns:minmax(0,1fr);}
+	.vid-pt-item:nth-last-child(2){border-bottom:1px solid var(--vid-line);}
+}
+
+/* Visits, bills and claims: each visit is a line in the page colour, its bills under it */
 .vid-prow{cursor:pointer;}
 .vid-pt-table td{vertical-align:middle;}
-.vid-pt-visit td{background:var(--vid-head);padding:9px 14px !important;border-top:1px solid var(--vid-line);}
-.vid-pt-visit-line{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;}
-.vid-pt-vdate{font-size:12px;color:var(--text-muted);margin-left:6px;}
-.vid-pt-diag{font-size:12px;color:var(--text-muted);max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vid-pt-visit td{background:var(--card-bg) !important;padding:9px 14px !important;border-top:1px solid var(--vid-accent-line);}
+.vid-pt-visit-line{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;
+	position:sticky;left:14px;max-width:calc(100vw - 320px);}
+.vid-pt-vdate{margin-left:6px;font-size:13px;font-weight:600;color:var(--vid-accent);}
+.vid-pt-diag{max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:600;color:var(--vid-accent);}
+.vid-pt-visit a{color:var(--vid-accent);font-weight:600;}
 .vid-pt-bill td:first-child{padding-left:28px !important;}
+.vid-pt-bill:hover td{background:var(--subtle-fg,#f8f9fa) !important;}
 .vid-pt-paidby{font-size:12px;color:var(--text-muted);white-space:nowrap;}
-
-.vid-patient-page .vid-claim-cell{min-width:200px;}
 .vid-pt-fund{white-space:nowrap;line-height:1.5;color:var(--text-color);}
 .vid-pt-fund b{font-weight:600;}
 .vid-pt-fund span{color:var(--text-muted);}
+.vid-patient-page .vid-claim-cell{min-width:200px;}
 .vid-pt-table td.vid-pt-wide{white-space:normal;min-width:160px;max-width:240px;}
 .vid-pt-table td.vid-pt-pkg{white-space:normal;min-width:300px;max-width:380px;font-size:12px;}
 .vid-pt-pkg ul{margin:0;padding-left:16px;}
 .vid-pt-pkg summary{cursor:pointer;color:var(--vid-accent);font-weight:600;margin-top:2px;}
-.vid-pt-visit-line{position:sticky;left:14px;max-width:calc(100vw - 320px);}
-/* ---- one colour (the accent), grey for the rest ---- */
-.vid-patient-page .vid-pt-hero{padding:16px 20px;border-radius:var(--vid-radius);border:1px solid var(--vid-line);background:var(--card-bg,#fff);}
-.vid-patient-page .vid-pt-avatar{background:var(--vid-accent);color:#fff;}
-.vid-pt-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
-.vid-pt-fact{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border-radius:999px;font-size:12px;
-	background:var(--vid-head);border:1px solid var(--vid-line);color:var(--text-muted);}
-.vid-patient-page .vid-kpis{grid-template-columns:repeat(4,minmax(0,1fr));}
-.vid-patient-page .vid-count{--t-dot:var(--vid-accent);--t-ink:var(--vid-ink);border:1px solid var(--vid-accent);}
-.vid-patient-page .vid-count-value{font-size:22px;}
-.vid-patient-page .vid-st-total td{background:var(--vid-head);color:var(--vid-ink);}
-.vid-pt-grid .vid-pt-item{padding:8px 10px;border-radius:8px;background:var(--vid-head);}
-.vid-pt-visit td{background:var(--pt-tint) !important;border-top:1px solid var(--pt-line) !important;}
-.vid-pt-visit .vid-pt-vdate{color:var(--vid-accent);font-weight:600;font-size:13px;}
-.vid-pt-visit .vid-pt-diag{color:var(--vid-accent);font-weight:600;}
-.vid-pt-visit .vid-link,.vid-pt-visit a{color:var(--vid-accent);font-weight:600;}
-.vid-patient-page .vid-pt-visit .vid-pill{background:#fff;color:var(--vid-accent);border-color:var(--pt-line);}
-.vid-pt-bill:hover td{background:var(--subtle-fg,#f8f9fa);}
-.vid-patient-page .vid-pill{background:var(--vid-head);color:var(--text-color);border:1px solid var(--vid-line);}
-.vid-patient-page .vid-pill-pending,.vid-patient-page .vid-pill-yes{background:color-mix(in srgb,var(--vid-accent) 10%,var(--card-bg,#fff));
-	color:var(--vid-accent);border-color:transparent;}
-.vid-patient-page .vid-table th.vid-col-hl{background:var(--vid-th-bg) !important;color:var(--vid-accent) !important;}
-.vid-patient-page .vid-table td.vid-col-hl{background:var(--card-bg,#fff) !important;color:var(--vid-ink) !important;}
-.vid-patient-page .vid-pt-bill:hover td,.vid-patient-page .vid-pt-bill:hover td.vid-col-hl{background:var(--subtle-fg,#f8f9fa) !important;}
-.vid-patient-page .vid-row-return td{background:var(--card-bg,#fff) !important;color:var(--text-muted) !important;}
-/* The patient page has its own colour (teal) and a filled header, so it
-   reads as a different page from the navy overview. */
-.vid-page.vid-patient-page{--vid-accent:#0f766e;--vid-green:#0f766e;--vid-hl:#e6f4f1;--pt-tint:#e2f3ef;--pt-line:#b9e0d7;}
-.vid-page.vid-patient-page{--vid-cardhead-bg:#eef7f5;--vid-th-bg:#cfe9e3;}
-.vid-patient-page .vid-pt-hero{background:var(--vid-cardhead-bg);border-color:#b9e0d7;}
-.vid-patient-page .vid-pt-name{color:var(--vid-accent);}
-.vid-patient-page .vid-pt-back{color:var(--vid-accent);}
-.vid-patient-page .vid-pt-avatar{background:var(--vid-accent);color:#fff;}
-.vid-patient-page .vid-pt-fact{background:#fff;border-color:#b9e0d7;}
-.vid-patient-page .vid-pt-hero-actions .vid-pill{background:#fff;border:1px solid #b9e0d7;color:var(--vid-accent);}
-.vid-patient-page .vid-pt-hero-actions .btn{background:var(--vid-accent);border-color:var(--vid-accent);color:#fff;font-weight:600;}
-.vid-patient-page .vid-pill-opd,.vid-patient-page .vid-pill-ipd,.vid-patient-page .vid-pill-daycare,.vid-patient-page .vid-pill-admitted,
-.vid-patient-page .vid-pill-yes{background:var(--pt-tint);color:var(--vid-accent);}
+.vid-patient-page .vid-row-return td{background:var(--card-bg) !important;color:var(--text-muted) !important;}
+
+
+/* Approve / Send back / Reject: last column, pinned to the right edge so it
+   stays in view while the claim details scroll sideways. */
+.vid-pt-table th.vid-pt-act,.vid-pt-table td.vid-pt-act{position:sticky;right:0;z-index:1;background:var(--card-bg);box-shadow:-1px 0 0 var(--vid-line);white-space:nowrap;}
+.vid-pt-table th.vid-pt-act{background:var(--vid-th-bg);z-index:3;}
+.vid-pt-table tr.vid-pt-visit td{position:relative;}
+.vid-pt-actions{display:flex;gap:6px;}
+/* Claim, Name and MRN frozen on the left; the rest scrolls under them. */
+.vid-pt-table .vid-pt-fix{position:sticky;z-index:1;background:var(--card-bg);}
+.vid-pt-table th.vid-pt-fix{background:var(--vid-th-bg);z-index:3;}
+.vid-pt-table .vid-pt-fix1{left:0;width:190px;min-width:190px;max-width:190px;}
+.vid-pt-table .vid-pt-fix2{left:190px;width:170px;min-width:170px;max-width:170px;}
+.vid-pt-table .vid-pt-fix3{left:360px;width:100px;min-width:100px;max-width:100px;box-shadow:1px 0 0 var(--vid-line);}
+.vid-pt-table .vid-pt-fix2 .vid-clip{display:block;max-width:100%;}
+.vid-pt-table .vid-pt-fix1 .vid-reason{white-space:normal;}
+.vid-pt-table .vid-pt-visit-line{position:sticky;left:12px;width:fit-content;}
+.vid-pt-actions .btn{min-height:26px;padding:2px 10px;font-size:12px;font-weight:500;}
+.vid-pt-actions .btn-primary{background:var(--vid-accent);border-color:var(--vid-accent);color:#fff;}
+.vid-pt-actions .vid-act-reject{color:#b91c1c;}
 `;
 		document.head.appendChild(style);
 	}
