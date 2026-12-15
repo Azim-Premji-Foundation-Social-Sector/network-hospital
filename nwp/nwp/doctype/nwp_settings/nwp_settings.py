@@ -6,7 +6,9 @@ from frappe.model.document import Document
 
 
 class NWPSettings(Document):
-	pass
+	def on_update(self):
+		# The CSS travels in the Desk boot data, which is cached per user.
+		frappe.clear_cache()
 
 
 @frappe.whitelist()

@@ -1,21 +1,21 @@
 {
  "app": "nwp",
  "charts": [],
- "content": "[{\"id\": \"fHiNFnbi0m\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Welcome to the Network Hospital workspace</span>\", \"col\": 12}}, {\"id\": \"0wqJXDTkVz\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Hospital Registration\", \"col\": 4}}, {\"id\": \"KUeYpLBm7G\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Patient Registration\", \"col\": 4}}, {\"id\": \"yFqULVAAAu\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Patient Claim Form\", \"col\": 4}}, {\"id\": \"orgSyncHdr1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Organization Sync (to Central)</span>\", \"col\": 12}}, {\"id\": \"orgSyncSc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Central Sync Status\", \"col\": 4}}, {\"id\": \"orgSyncSc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Org Sync Settings\", \"col\": 4}}, {\"id\": \"orgSyncSc3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Org Sync Log\", \"col\": 4}}]",
+ "content": "[{\"id\":\"fHiNFnbi0m\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Welcome to the Network Hospital workspace</span>\",\"col\":12}},{\"id\":\"0wqJXDTkVz\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Hospital Registration\",\"col\":4}},{\"id\":\"KUeYpLBm7G\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Patient Registration\",\"col\":4}},{\"id\":\"yFqULVAAAu\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Patient Claim Form\",\"col\":4}},{\"id\":\"nwpHdr0\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Patient Registration Status</span>\",\"col\":12}},{\"id\":\"nwpNc00\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Registration In Progress\",\"col\":4}},{\"id\":\"nwpNc01\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Registration Completed\",\"col\":4}},{\"id\":\"nwpNcVp\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Verification Pending\",\"col\":4}},{\"id\":\"nwpNcNc\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Registered, No Claim Yet\",\"col\":4}},{\"id\":\"nwpHdr1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Claim Form Status</span>\",\"col\":12}},{\"id\":\"nwpNc10\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Claim Partially Filled\",\"col\":4}},{\"id\":\"nwpNc11\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Claim Pending for Approval\",\"col\":4}},{\"id\":\"nwpNc12\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Claim Form Approved\",\"col\":4}},{\"id\":\"nwpHdr2\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Claim Form Details</span>\",\"col\":12}},{\"id\":\"nwpNc20\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Diagnosis Not Entered\",\"col\":4}},{\"id\":\"nwpNc21\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Diagnosis Entered\",\"col\":4}},{\"id\":\"orgSyncHdr1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Organization Sync (to Central)</span>\",\"col\":12}},{\"id\":\"orgSyncSc1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Central Sync Status\",\"col\":4}},{\"id\":\"8rH8SMKWZR\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Org Sync Settings\",\"col\":4}},{\"id\":\"orgSyncSc3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Org Sync Log\",\"col\":4}}]",
+ "creation": "2026-12-12 13:42:51.151039",
  "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
- "external_link": null,
- "for_user": null,
  "hide_custom": 0,
  "icon": "hospital",
+ "idx": 0,
  "indicator_color": "green",
  "is_hidden": 0,
  "label": "Network Hospital",
- "link_to": null,
  "link_type": "DocType",
  "links": [],
- "modified": "2026-11-24 11:18:48.619781",
+ "modified": "2026-12-15 10:48:33.903620",
+ "modified_by": "Administrator",
  "module": "NWP",
  "name": "Network Hospital",
  "number_cards": [
@@ -24,76 +24,77 @@
    "number_card_name": "Network Hospital"
   },
   {
+   "label": "Claim Partially Filled",
+   "number_card_name": "Claim Partially Filled"
+  },
+  {
+   "label": "Registration Completed",
+   "number_card_name": "Registration Completed"
+  },
+  {
    "label": "Patient Registration",
    "number_card_name": "Patient Registration"
   },
   {
    "label": "Patient Claim Form",
    "number_card_name": "Patient Claim Form"
+  },
+  {
+   "label": "Registration In Progress",
+   "number_card_name": "Registration In Progress"
+  },
+  {
+   "label": "Claim Pending for Approval",
+   "number_card_name": "Claim Pending for Approval"
+  },
+  {
+   "label": "Claim Form Approved",
+   "number_card_name": "Claim Form Approved"
+  },
+  {
+   "label": "Diagnosis Not Entered",
+   "number_card_name": "Diagnosis Not Entered"
+  },
+  {
+   "label": "Diagnosis Entered",
+   "number_card_name": "Diagnosis Entered"
+  },
+  {
+   "label": "Verification Pending",
+   "number_card_name": "Verification Pending"
+  },
+  {
+   "label": "Registered, No Claim Yet",
+   "number_card_name": "Registered, No Claim Yet"
   }
  ],
- "parent_page": null,
+ "owner": "Administrator",
  "public": 1,
  "quick_lists": [],
- "restrict_to_domain": null,
  "roles": [],
  "sequence_id": 0.0,
  "shortcuts": [
   {
-   "color": "Green",
-   "doc_view": null,
-   "format": null,
-   "icon": null,
-   "kanban_board": null,
-   "label": "APF Hospital Dashboard",
-   "link_to": null,
-   "report_ref_doctype": null,
-   "restrict_to_domain": null,
-   "stats_filter": null,
-   "type": "URL",
-   "url": "/app/nwp-dashboard"
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Org Sync Settings",
+   "link_to": "Org Sync Settings",
+   "stats_filter": "[]",
+   "type": "DocType"
   },
   {
    "color": "Blue",
-   "doc_view": null,
-   "format": null,
-   "icon": null,
-   "kanban_board": null,
    "label": "Central Sync Status",
    "link_to": "central-sync-status",
-   "report_ref_doctype": null,
-   "restrict_to_domain": null,
-   "stats_filter": null,
-   "type": "Page",
-   "url": null
-  },
-  {
-   "color": "Grey",
-   "doc_view": null,
-   "format": null,
-   "icon": null,
-   "kanban_board": null,
-   "label": "Org Sync Settings",
-   "link_to": "Org Sync Settings",
-   "report_ref_doctype": null,
-   "restrict_to_domain": null,
-   "stats_filter": null,
-   "type": "DocType",
-   "url": null
+   "type": "Page"
   },
   {
    "color": "Grey",
    "doc_view": "List",
-   "format": null,
-   "icon": null,
-   "kanban_board": null,
    "label": "Org Sync Log",
    "link_to": "Org Sync Log",
-   "report_ref_doctype": null,
-   "restrict_to_domain": null,
    "stats_filter": "[]",
-   "type": "DocType",
-   "url": null
+   "type": "DocType"
   }
  ],
  "title": "Network Hospital",
