@@ -829,11 +829,15 @@ class CentralSyncStatus {
 			)}</div></div>
 						</div>
 					</td>
-					<td class="css-r css-total">${fmt(c.total)}</td>
-					<td class="css-r">${chip_link(c.sent, attrs("sent"), "ok")}</td>
-					<td class="css-r">${chip_link(c.ready, attrs("ready"), "warn")}</td>
-					<td class="css-r">${chip_link(c.awaiting, attrs("awaiting"), "info")}</td>
-					<td class="css-r">${chip_link(c.failed, attrs("Failed"), "danger")}</td>
+					<td class="css-r css-total" data-th="Total">${fmt(c.total)}</td>
+					<td class="css-r" data-th="Sent">${chip_link(c.sent, attrs("sent"), "ok")}</td>
+					<td class="css-r" data-th="Ready to send">${chip_link(c.ready, attrs("ready"), "warn")}</td>
+					<td class="css-r" data-th="Awaiting approval">${chip_link(
+						c.awaiting,
+						attrs("awaiting"),
+						"info"
+					)}</td>
+					<td class="css-r" data-th="Failed">${chip_link(c.failed, attrs("Failed"), "danger")}</td>
 				</tr>`;
 		};
 		const all = (key) => this.org_sum(key);
@@ -844,11 +848,11 @@ class CentralSyncStatus {
 				<tbody>${TYPE_LABELS.map(row).join("")}</tbody>
 				<tfoot><tr>
 					<td>All types</td>
-					<td class="css-r">${fmt(all("total"))}</td>
-					<td class="css-r">${fmt(all("sent"))}</td>
-					<td class="css-r">${fmt(all("ready"))}</td>
-					<td class="css-r">${fmt(all("awaiting"))}</td>
-					<td class="css-r">${fmt(all("failed"))}</td>
+					<td class="css-r" data-th="Total">${fmt(all("total"))}</td>
+					<td class="css-r" data-th="Sent">${fmt(all("sent"))}</td>
+					<td class="css-r" data-th="Ready to send">${fmt(all("ready"))}</td>
+					<td class="css-r" data-th="Awaiting approval">${fmt(all("awaiting"))}</td>
+					<td class="css-r" data-th="Failed">${fmt(all("failed"))}</td>
 				</tr></tfoot>
 			</table>`);
 		this.types.$body.find(".css-chip-btn").on("click", (e) => {
@@ -2551,10 +2555,17 @@ class CentralSyncStatus {
 		)}</div></div>
 					</div>
 				</td>
-				<td class="css-r">${chip_link(value(label, "received"), `data-label="${esc(label)}"`, "ok")}</td>
-				<td class="css-r">${plain(value(label, "pending"), "amber")}</td>
-				<td class="css-r">${plain(value(label, "failed"), "danger")}</td>
-				<td class="css-r">${link(value(label, "deleted"), label, "deleted")}</td>
+				<td class="css-r" data-th="Received at central">${chip_link(
+					value(label, "received"),
+					`data-label="${esc(label)}"`,
+					"ok"
+				)}</td>
+				<td class="css-r" data-th="Waiting at organizations">${plain(
+					value(label, "pending"),
+					"amber"
+				)}</td>
+				<td class="css-r" data-th="Failed at organizations">${plain(value(label, "failed"), "danger")}</td>
+				<td class="css-r" data-th="Deleted">${link(value(label, "deleted"), label, "deleted")}</td>
 			</tr>`;
 		this.types.$body.html(`
 			<table class="css-table css-types-table">
@@ -2563,10 +2574,10 @@ class CentralSyncStatus {
 				<tbody>${TYPE_LABELS.map(row).join("")}</tbody>
 				<tfoot><tr>
 					<td>All types</td>
-					<td class="css-r">${link(total("received"), "", "received")}</td>
-					<td class="css-r">${plain(total("pending"), "amber")}</td>
-					<td class="css-r">${plain(total("failed"), "danger")}</td>
-					<td class="css-r">${link(total("deleted"), "", "deleted")}</td>
+					<td class="css-r" data-th="Received at central">${link(total("received"), "", "received")}</td>
+					<td class="css-r" data-th="Waiting at organizations">${plain(total("pending"), "amber")}</td>
+					<td class="css-r" data-th="Failed at organizations">${plain(total("failed"), "danger")}</td>
+					<td class="css-r" data-th="Deleted">${link(total("deleted"), "", "deleted")}</td>
 				</tr></tfoot>
 			</table>`);
 		this.types.$body
@@ -3106,6 +3117,7 @@ class CentralSyncStatus {
 .css-kpi-value{font-size:22px;font-weight:700;margin-top:10px;line-height:1.15;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .css-kpi-value.css-kpi-text{font-size:19px;line-height:30px;}
 .css-kpi-note{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:640px){.css-kpi-note{white-space:normal;align-items:flex-end;}}
 .css-kpi-arrow{color:var(--css-ink,var(--text-muted));font-weight:700;}
 .css-tone-danger{--css-accent:#e03636;--css-soft:var(--bg-red);--css-ink:var(--text-on-red);}
 .css-tone-warn{--css-accent:#f59e0b;--css-soft:var(--bg-orange);--css-ink:var(--text-on-orange);}
@@ -3164,6 +3176,19 @@ class CentralSyncStatus {
 .css-types-table td{padding-top:14px;padding-bottom:14px;}
 .css-types-table td+td{border-left:1px solid var(--border-color);}
 .css-types-table th+th{border-left:1px solid color-mix(in srgb,var(--css-nav) 25%,var(--border-color));}
+/* Phones: each record type becomes its own card — name on top, then one line per number with its label (the table's columns don't fit 360px). */
+@media (max-width:640px){
+.css-types-table,.css-types-table tbody,.css-types-table tfoot,.css-types-table tr,.css-types-table td{display:block;width:100%;}
+.css-types-table colgroup,.css-types-table thead{display:none;}
+.css-types-table tr{border-bottom:1px solid var(--border-color);padding:6px 0;}
+.css-types-table tbody tr:last-child{border-bottom:1px solid var(--border-color);}
+.css-types-table td{border:none !important;padding:6px 16px !important;}
+.css-types-table td:first-child{padding-top:10px !important;padding-bottom:8px !important;}
+.css-types-table td[data-th]{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:right;}
+.css-types-table td[data-th]::before{content:attr(data-th);color:var(--text-muted);font-size:13px;font-weight:400;text-align:left;}
+.css-types-table tfoot td:first-child{font-weight:600;}
+.css-types-table tbody tr:hover td{background:none;}
+}
 .css-type-cell{display:flex;align-items:center;gap:12px;}
 .css-type-icon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;flex:none;font-weight:700;font-size:14px;color:var(--css-type);background:color-mix(in srgb,var(--css-type) 14%,var(--card-bg));}
 .css-type-name{font-weight:600;}

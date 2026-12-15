@@ -24,7 +24,7 @@ frappe.pages["nwp-dashboard"].on_page_load = function (wrapper) {
   --sh2:0 2px 8px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06);
 }
 #nwp-dash *{box-sizing:border-box;}
-#nwp-dash{font-family:'Epilogue',sans-serif;background:var(--surface);color:var(--ink);font-size:14px;padding:0;min-height:calc(100vh - 60px);}
+#nwp-dash{font-family:'Epilogue',sans-serif;background:var(--surface);color:var(--ink);font-size:14px;padding:0;min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px);-webkit-tap-highlight-color:transparent;}
 .nwp-topbar{background:#e8f5f1;border-bottom:2px solid #b2ddd4;padding:0 32px;height:56px;display:flex;align-items:center;justify-content:space-between;}
 .nwp-tb-left{display:flex;align-items:center;gap:12px;}
 .nwp-tb-logo{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,var(--green-2),#0a5e47);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;font-family:'Syne',sans-serif;flex-shrink:0;}
@@ -41,16 +41,13 @@ frappe.pages["nwp-dashboard"].on_page_load = function (wrapper) {
 .nwp-fbtns{display:flex;gap:8px;padding-bottom:1px;}
 .nwp-btn{padding:8px 18px;border-radius:8px;font-family:'Epilogue',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .18s;}
 .nwp-btn-p{background:var(--green);color:#fff;}
-.nwp-btn-p:hover{background:#0a5e47;transform:translateY(-1px);box-shadow:0 4px 12px rgba(14,122,95,.3);}
 .nwp-btn-g{background:transparent;color:var(--ink-mid);border:1px solid var(--border);}
-.nwp-btn-g:hover{background:var(--surface);}
 .nwp-page{padding:22px 32px;max-width:1500px;margin:0 auto;}
 .nwp-slabel{font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
 .nwp-slabel::after{content:'';flex:1;height:1px;background:var(--border);}
 .nwp-card-row{display:flex;justify-content:center;gap:10px;margin-bottom:20px;flex-wrap:nowrap;align-items:stretch;}
 .nwp-card-divider{width:1px;background:var(--border);margin:4px 4px;flex-shrink:0;}
 .nwp-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 14px 10px;box-shadow:var(--sh);cursor:pointer;transition:transform .2s,box-shadow .2s;border-top:3px solid var(--nwp-cc,var(--green));user-select:none;display:flex;flex-direction:column;justify-content:flex-end;width:160px;height:80px;flex-shrink:0;}
-.nwp-card:hover{transform:translateY(-2px);box-shadow:var(--sh2);}
 .nwp-cv{font-family:'Inter',sans-serif;font-size:14px;font-weight:700;line-height:1.2;color:var(--ink);margin-bottom:3px;font-variant-numeric:tabular-nums;letter-spacing:-0.3px;}
 .nwp-cl{font-family:'Inter',sans-serif;font-size:10px;color:var(--ink-soft);font-weight:500;line-height:1.3;}
 .nwp-contrib-table-wrap{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:28px;display:block;width:100%;}
@@ -60,7 +57,6 @@ frappe.pages["nwp-dashboard"].on_page_load = function (wrapper) {
 .nwp-contrib-table thead th.nwp-col-nwp{color:var(--green);background:#f0faf6;}
 .nwp-contrib-table thead th.nwp-col-out{color:var(--blue);background:#eef4fd;}
 .nwp-contrib-table tr.nwp-clickable{cursor:pointer;transition:background .1s;}
-.nwp-contrib-table tr.nwp-clickable:hover{background:#e6f5f1;}
 .nwp-contrib-table tr.nwp-clickable td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:right;}
 .nwp-contrib-table tr.nwp-clickable td:first-child{text-align:left;white-space:nowrap;width:1%;}
 .nwp-contrib-table td.nwp-row-label{font-weight:500;color:var(--ink);padding-left:6px !important;white-space:nowrap;}
@@ -74,13 +70,49 @@ frappe.pages["nwp-dashboard"].on_page_load = function (wrapper) {
 .nwp-contrib-table td.nwp-sub-label{padding-left:26px !important;font-weight:400;color:var(--ink-mid);}
 .nwp-contrib-table td.nwp-sub-label::before{content:'•';color:var(--ink-pale);margin-right:6px;}
 .nwp-contrib-table tr.nwp-sub-row td{background:#fafbfc;}
-.nwp-contrib-table tr.nwp-sub-row:hover td{background:#e6f5f1;}
 .nwp-contrib-table tr.nwp-grand-total td{padding:7px 10px;background:var(--surface);border-top:2px solid var(--border);font-weight:700;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums;}
 .nwp-contrib-table tr.nwp-grand-total td:first-child{text-align:left;font-weight:700;color:var(--ink);white-space:nowrap;width:1%;}
 .nwp-contrib-table tr.nwp-grand-total td.nwp-col-nwp{color:var(--green);}
 .nwp-contrib-table tr.nwp-grand-total td.nwp-col-out{color:var(--blue);}
 .nwp-contrib-table tr.nwp-grand-total td.nwp-col-total{color:var(--ink-mid);}
 #nwp-dash-drill,#nwp-dash-claim{font-family:'Inter',sans-serif;background:var(--surface);color:var(--ink);min-height:calc(100vh - 60px);display:flex;flex-direction:column;}
+/* Hover only where there is a real mouse: on touch a tapped card would stay lifted. */
+@media (hover:hover) and (pointer:fine){
+.nwp-btn-p:hover{background:#0a5e47;transform:translateY(-1px);box-shadow:0 4px 12px rgba(14,122,95,.3);}
+.nwp-btn-g:hover{background:var(--surface);}
+.nwp-card:hover{transform:translateY(-2px);box-shadow:var(--sh2);}
+.nwp-contrib-table tr.nwp-clickable:hover{background:#e6f5f1;}
+.nwp-contrib-table tr.nwp-sub-row:hover td{background:#e6f5f1;}
+}
+/* Press feedback the moment a finger lands, and no 300ms tap wait. */
+.nwp-card,.nwp-btn,.nwp-contrib-table tr.nwp-clickable{touch-action:manipulation;-webkit-user-select:none;user-select:none;}
+.nwp-card:active{transform:scale(.97);transition:transform 100ms ease-out;}
+.nwp-btn:active{transform:scale(.97);transition:transform 100ms ease-out;}
+.nwp-contrib-table tr.nwp-clickable:active{background:#e6f5f1;}
+/* iPhone zooms into any field under 16px and doesn't zoom back. */
+@media (pointer:coarse){.nwp-fg select,.nwp-fg input{font-size:16px;}}
+@media (prefers-reduced-motion:reduce){.nwp-ldot{animation:none;}.nwp-card:active,.nwp-btn:active{transform:none;}}
+/* Phone layout: nothing wider than the screen. */
+@media (max-width:640px){
+.nwp-topbar{height:auto;min-height:56px;padding:10px 16px;gap:10px;}
+.nwp-tb-left{min-width:0;flex:1;}
+.nwp-tb-left>div:last-child{min-width:0;}
+.nwp-tb-name{font-size:14px;line-height:1.25;}
+.nwp-tb-sub{line-height:1.3;}
+.nwp-tb-right{gap:10px !important;flex-shrink:0;}
+.nwp-tb-right .nwp-btn{white-space:nowrap;min-height:36px;}
+.nwp-fstrip{padding:12px 16px;gap:12px;}
+.nwp-fg{min-width:calc(50% - 6px);}
+.nwp-fbtns{width:100%;}
+.nwp-fbtns .nwp-btn{flex:1;min-height:44px;}
+.nwp-page{padding:16px;}
+.nwp-card-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.nwp-card{width:auto;height:auto;min-height:80px;}
+.nwp-card-divider{grid-column:1/-1;width:auto;height:1px;margin:2px 0;}
+.nwp-contrib-table-wrap{overflow-x:auto;overscroll-behavior-x:contain;}
+.nwp-contrib-table td.nwp-row-label,.nwp-contrib-table tr.nwp-clickable td:first-child,.nwp-contrib-table tr.nwp-grand-total td:first-child{white-space:normal;width:auto;min-width:120px;}
+.nwp-contrib-table td,.nwp-contrib-table th{white-space:nowrap;}
+}
 </style>`;
 		document.head.appendChild(style);
 	}
@@ -764,7 +796,7 @@ frappe.pages["nwp-dashboard"].on_page_load = function (wrapper) {
     <div class="nwp-tb-logo">H</div>
     <div><div class="nwp-tb-name">Network Hospital Programme</div><div class="nwp-tb-sub">Patient Claims &amp; Grant Tracking Dashboard</div></div>
   </div>
-  <div style="display:flex;align-items:center;gap:16px;">
+  <div class="nwp-tb-right" style="display:flex;align-items:center;gap:16px;">
     <div class="nwp-tb-live"><div class="nwp-ldot"></div><span>Live</span></div>
     <button class="nwp-btn nwp-btn-p" onclick="frappe.set_route('')" style="font-size:12px;padding:6px 14px;">Open Workspace</button>
   </div>
