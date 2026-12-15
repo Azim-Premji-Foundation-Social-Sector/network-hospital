@@ -5,7 +5,9 @@ from frappe.core.doctype.navbar_settings.navbar_settings import get_app_logo
 from werkzeug.wrappers import Response
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET"])
+# Reviewed: guest GET with no inputs; returns only the app name and logo
+# already shown on the login page.
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep
 def manifest() -> Response:
 	"""Web app manifest so the browser offers "Install" for this site.
 
