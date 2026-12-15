@@ -6,7 +6,10 @@ UI_PARTS = ("general", "list", "form", "workspace")
 
 
 def default_ui_css(part):
-	with open(frappe.get_app_path("nwp", "public", "css", f"nwp_ui_{part}.css")) as f:
+	# only the four known part names are ever read, so no caller can steer this to another file
+	if part not in UI_PARTS:
+		return ""
+	with open(frappe.get_app_path("nwp", "public", "css", f"nwp_ui_{part}.css")) as f:  # nosemgrep
 		return f.read()
 
 
