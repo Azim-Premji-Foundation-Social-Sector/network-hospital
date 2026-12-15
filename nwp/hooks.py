@@ -24,6 +24,7 @@ add_to_apps_screen = [
 # Includes in <head>
 # ------------------
 
+
 # include js, css files in header of desk.html
 # app_include_css = "/assets/nwp/css/nwp.css"
 # The Desk look: nwp_ui_styles.js adds the CSS stored in NWP Settings > Desk Look (edit it there, no deploy);

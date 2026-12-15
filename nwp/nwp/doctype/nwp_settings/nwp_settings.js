@@ -8,6 +8,7 @@ frappe.ui.form.on("NWP Settings", {
 		// Show a changed style at once; other open tabs pick it up on refresh. A box left empty
 		// uses the shipped file, so only apply when every box has CSS.
 		const css = UI_STYLE_FIELDS.map((f) => frm.doc[f] || "");
-		if (window.nwp_apply_ui_styles && css.every(Boolean)) window.nwp_apply_ui_styles(css.join("\n"));
+		if (window.nwp_apply_ui_styles && css.every(Boolean))
+			window.nwp_apply_ui_styles(css.join("\n"));
 	},
 });
