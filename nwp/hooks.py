@@ -24,31 +24,9 @@ add_to_apps_screen = [
 # Includes in <head>
 # ------------------
 
-
 # include js, css files in header of desk.html
 # app_include_css = "/assets/nwp/css/nwp.css"
-# The Desk look: nwp_ui_styles.js adds the CSS stored in NWP Settings > Desk Look (edit it there, no deploy);
-# nwp_ui_mark.js labels pages and workspace cards so that CSS can target them.
-def _asset(name):
-	"""Script URL with a version taken from the file's own modified time, so a changed script is always fetched
-	by the browser (no hard refresh, no manual ?v= bump)."""
-	import os
-
-	path = os.path.join(os.path.dirname(__file__), "public", "js", name)
-	try:
-		return f"/assets/nwp/js/{name}?v={int(os.path.getmtime(path))}"
-	except OSError:
-		return f"/assets/nwp/js/{name}"
-
-
-app_include_js = [
-	_asset("workspace_nav_fix.js"),
-	_asset("nwp_ui_styles.js"),
-	_asset("nwp_ui_mark.js"),
-	_asset("nwp_ws_filter.js"),
-	"/assets/nwp/js/pwa.js",
-]
-extend_bootinfo = "nwp.boot.extend_bootinfo"
+app_include_js = ["/assets/nwp/js/workspace_nav_fix.js", "/assets/nwp/js/pwa.js"]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/nwp/css/nwp.css"
