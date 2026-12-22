@@ -6,12 +6,7 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "use_nwp_agreed_rate_model",
-  "desk_look_section",
-  "ui_styles_general",
-  "ui_styles_list",
-  "ui_styles_form",
-  "ui_styles_workspace"
+  "use_nwp_agreed_rate_model"
  ],
  "fields": [
   {
@@ -20,47 +15,13 @@
    "fieldname": "use_nwp_agreed_rate_model",
    "fieldtype": "Check",
    "label": "Use NWP Agreed Rate Model"
-  },
-  {
-   "fieldname": "desk_look_section",
-   "fieldtype": "Section Break",
-   "label": "Desk Look",
-   "description": "CSS for the Desk screens, one box per part, so each can be changed on its own. A change shows after a page refresh, with no deploy."
-  },
-  {
-   "fieldname": "ui_styles_general",
-   "fieldtype": "Code",
-   "options": "CSS",
-   "label": "General (shared)",
-   "description": "Shared: colour palette, page header, buttons, motion and hover rules, one focus ring, type scale (12/14/15/16 px). Used by lists and forms. Empty = the version shipped with the app."
-  },
-  {
-   "fieldname": "ui_styles_list",
-   "fieldtype": "Code",
-   "options": "CSS",
-   "label": "List view",
-   "description": "List view of the NWP doctypes: card table, tinted header, row hover, status pills. Empty = the version shipped with the app."
-  },
-  {
-   "fieldname": "ui_styles_form",
-   "fieldtype": "Code",
-   "options": "CSS",
-   "label": "Form view",
-   "description": "Form view of the NWP doctypes: full width, coloured section headings, tabs, child tables, side panel. Empty = the version shipped with the app."
-  },
-  {
-   "fieldname": "ui_styles_workspace",
-   "fieldtype": "Code",
-   "options": "CSS",
-   "label": "Workspace cards",
-   "description": "Workspace cards in the four NWP workspaces: colours, icon tile, headings. Edit the two colours at the top of the card block. Empty = the version shipped with the app."
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-08-05 12:56:00.463444",
+ "modified": "2026-12-18 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "NWP",
  "name": "NWP Settings",
